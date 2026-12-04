@@ -34,7 +34,7 @@ A DV cluster consists of multiple operators each provided with one of the M-of-N
 
 `Fetcher` fetches the unsigned duty data from the beacon node upon receiving an event from `Scheduler`. For attestations, this is the unsigned attestation, for block proposals, this is the unsigned block.
 
-The `Consensus` component listens to events from Fetcher and starts a [QBFT](https://docs.besu-eth.org/private-networks/how-to/configure/consensus/qbft) consensus game with the other Charon nodes in the cluster for that specific duty and slot. When consensus is reached, the resulting unsigned duty data is stored in the `DutyDB`.
+The `Consensus` component listens to events from Fetcher and starts a [QBFT](https://docs.besu-eth.org/private-networks/how-to/configure/consensus/qbft) consensus game with the other Charon nodes in the cluster for that specific duty and slot. See [Consensus](#consensus) for how it works. When consensus is reached, the resulting unsigned duty data is stored in the `DutyDB`.
 
 ### **Wait** for the VC to sign
 
@@ -63,6 +63,20 @@ The following is an outline of the services that can be exposed by Charon.
 * **:3600** - The validator REST API. This is the port that serves the consensus layer's [beacon node API](https://ethereum.github.io/beacon-APIs/). This is the port validator clients should talk to instead of their standard consensus client REST API port. Charon subsequently proxies these requests to the upstream consensus client specified by `--beacon-node-endpoints`.
 * **:3610** - Charon P2P port. This is the port that Charon clients use to communicate with one another via TCP. This endpoint should be port-forwarded on your router and exposed publicly, preferably on a static IP address. This IP address should then be set on the charon run command with `--p2p-external-ip` or `CHARON_P2P_EXTERNAL_IP`.
 * **:3620** - Monitoring port. This port hosts a webserver that serves Prometheus metrics on `/metrics`, a readiness endpoint on `/readyz` and a liveness endpoint on `/livez`, and a pprof server on `/debug/pprof`. This port should not be exposed publicly.
+
+## Consensus
+
+As described in [the architecture above](#fetch-and-come-to-consensus-on-what-data-to-sign), the nodes of a cluster must agree on what to sign for each duty. Charon uses a Byzantine fault-tolerant consensus protocol for this, so the cluster reaches agreement even if some nodes are offline, slow, or malicious. How many depends on the cluster size, see [Cluster Size and Resilience](cluster-configuration.md#cluster-size-and-resilience).
+
+### QBFT
+
+QBFT is an implementation of the Istanbul Byzantine Fault Tolerant (BFT) consensus algorithm, and it has been Charon's consensus protocol since early releases. QBFT v2.0 is currently the only consensus protocol Charon supports. Charon's consensus layer is pluggable, so later releases can add other protocols, but QBFT v2.0 stays in every release as the fallback.
+
+### Rounds and Leaders
+
+Consensus runs in rounds, and each round has a leader. The leader proposes the value for the duty, for example the attestation data or the block it fetched from its beacon node, and the cluster decides once a quorum of nodes accept it. If a round does not reach a decision before its timer expires, for example because its leader is down, the nodes move to the next round with a new leader.
+
+Leaders rotate through the operators in their cluster lock order: the leader of a round is `(slot + duty type + round) mod n`, where duty type is the duty's [number in Charon](https://github.com/ObolNetwork/charon/blob/3d2a93685c09631248d38033a6bac909646fd93f/core/types.go#L33-L50), for example 1 for proposer and 2 for attester duties, and `n` is the number of operators. So the leaders of consecutive rounds are operators with consecutive indices, the last operator is followed by the first, and the operator that leads the first round changes every slot. How long each round lasts depends on the duty and on the fork, and is described in [Round Timers](../../advanced-and-troubleshooting/advanced/consensus-protocols.md#round-timers).
 
 ## Getting started
 
