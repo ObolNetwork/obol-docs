@@ -10,7 +10,7 @@ Before a distributed validator cluster can sign anything, its nodes must agree o
 
 ## Round Timers
 
-Consensus runs in rounds, each with a leader, as described in [Rounds and Leaders](../../learn/charon/intro.md#rounds-and-leaders). A round timer sets when each round ends, and with it when the next leader takes over. Every node in a cluster must use the same timer, otherwise nodes disagree about who leads each round. Charon has four timers:
+Consensus runs in rounds, each with a leader, as described in [Rounds and Leaders](../../learn/charon/intro.md#rounds-and-leaders). A round timer sets when each round ends, and with it when the next leader takes over. Every node in a cluster must use the same timer, otherwise nodes disagree about when each round, and so its leader, takes over. Charon has four timers:
 
 | Timer | `timer` label | Rounds |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Because `double_total_on_rearm` and `double_round_on_rearm_min_1s` extend from t
 
 ## Round Timers from the Gloas Fork {#gloas-round-timers}
 
-From the Gloas fork, a 12 second slot is split into four 3 second intervals: block proposal (0-3s), attestation (3-6s), aggregation (6-9s) and payload attestation (9-12s). Attestations are due at 3s instead of 4s, so Charon's default round timers change to fit more leaders into the time that matters for each duty:
+From the Gloas fork, a 12 second slot is split into four 3 second intervals: block proposal (0-3s), attestation (3-6s), aggregation (6-9s) and payload attestation (9-12s). Each interval is named after what is sent at its start: blocks at 0s, attestations at 3s, aggregates at 6s and payload attestations at 9s. Attestations are due at 3s instead of 4s, so Charon's default round timers change to fit more leaders into the time that matters for each duty:
 
 | Duty | Before Gloas | From Gloas |
 | --- | --- | --- |
@@ -108,15 +108,15 @@ With the linear shape, leaders 2 and 3 both take over before 3s, so a proposal i
 
 ![Gloas proposer rounds when leaders are down, linear shape. Leader 1's round lasts until 1.5s, or 3s once it has proposed. With leader 1 down, leader 2 takes over at 1.5s, and with leaders 1 and 2 down, leader 3 takes over at 2.1s, both in time for a timely block. Only with leaders 1 to 3 down does leader 4 take over at 3s, so the block is missed.](/img/consensus/gloas-proposer-linear-leaders-down.svg)
 
-Nodes with different round ends would disagree on who leads each round, so the whole cluster must use the same shape, even though `linear` is set per node. Nodes agree on it once per epoch: in the last slot of each epoch, every node proposes the shape it is configured with. Once a threshold of nodes propose `linear`, every node uses it from the next epoch, including nodes that didn't enable it. Otherwise, every node uses the default.
+Nodes with different round ends would disagree on when each round, and so its leader, takes over, so the whole cluster must use the same shape, even though `linear` is set per node. Nodes agree on it once per epoch: in the last slot of each epoch, every node proposes the shape it is configured with. Once a threshold of nodes propose `linear`, every node uses it from the next epoch, including nodes that didn't enable it. Otherwise, every node uses the default.
 
 :::warning
-Enable `linear` on every node in the cluster, not only on a threshold of them. With exactly a threshold, a single node that restarts or misses an agreement switches the whole cluster back to the default for an epoch.
+Enable `linear` on every node in the cluster, not only on a threshold of them. The whole cluster uses the default for the next epoch when fewer than a threshold of nodes propose `linear` in the agreement slot. With exactly a threshold, a single node that is offline in that slot is enough.
 :::
 
-A node uses the default after it starts, until the cluster next agrees, which is at most one epoch.
+A node that restarts uses the default until the cluster next agrees, which is at most one epoch, even when every node enables `linear`. Until then, its rounds end at different times from those of the rest of the cluster.
 
-To check which shape your cluster is using, look at the `timer` label on the consensus metrics for proposer duties: `linear` or `eager_dlinear` for the default. `core_consensus_decided_rounds` shows how often proposals need more than one round.
+To check which shape your cluster is using, look at the `timer` label on the consensus metrics for proposer duties: `linear` or `eager_dlinear` for the default. The `round` label of `core_consensus_decided_total` shows how often proposals need more than one round, and the `leader` label of `core_consensus_round_timeouts_total` shows which operators' rounds time out.
 
 To decide whether your cluster should use it, see [Choosing a Proposer Timer Shape](#choosing-a-proposer-timer-shape).
 
@@ -160,9 +160,13 @@ The following consensus metrics are exposed by Charon:
 
 - `core_consensus_decided_rounds`.
 - `core_consensus_decided_leader_index`.
+- `core_consensus_decided_total`.
+- `core_consensus_decided_delay_seconds`.
 - `core_consensus_duration_seconds`.
 - `core_consensus_error_total`.
 - `core_consensus_insufficient_round_changes_total`.
+- `core_consensus_phase_duration_seconds`.
+- `core_consensus_round_timeouts_total`.
 - `core_consensus_timeout_total`.
 
 Each of these metrics carries a `protocol` label, the consensus protocol of the instance, which is always QBFT v2.0 today.

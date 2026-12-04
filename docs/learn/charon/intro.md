@@ -76,7 +76,7 @@ QBFT is an implementation of the Istanbul Byzantine Fault Tolerant (BFT) consens
 
 Consensus runs in rounds, and each round has a leader. The leader proposes the value for the duty, for example the attestation data or the block it fetched from its beacon node, and the cluster decides once a quorum of nodes accept it. If a round does not reach a decision before its timer expires, for example because its leader is down, the nodes move to the next round with a new leader.
 
-Leaders rotate through the operators in their cluster lock order: the leader of a round is `(slot + duty type + round) mod n`, where `n` is the number of operators. So the leaders of consecutive rounds are operators with consecutive indices, the last operator is followed by the first, and the operator that leads the first round changes every slot. How long each round lasts depends on the duty and on the fork, and is described in [Round Timers](../../advanced-and-troubleshooting/advanced/consensus-protocols.md#round-timers).
+Leaders rotate through the operators in their cluster lock order: the leader of a round is `(slot + duty type + round) mod n`, where duty type is the duty's [number in Charon](https://github.com/ObolNetwork/charon/blob/3d2a93685c09631248d38033a6bac909646fd93f/core/types.go#L33-L50), for example 1 for proposer and 2 for attester duties, and `n` is the number of operators. So the leaders of consecutive rounds are operators with consecutive indices, the last operator is followed by the first, and the operator that leads the first round changes every slot. How long each round lasts depends on the duty and on the fork, and is described in [Round Timers](../../advanced-and-troubleshooting/advanced/consensus-protocols.md#round-timers).
 
 ## Getting started
 
