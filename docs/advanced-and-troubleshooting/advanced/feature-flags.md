@@ -46,7 +46,7 @@ services:
 
 ## Current Feature Flags
 
-This table reflects Charon `v1.10.0-dev` (commit [`094953a`](https://github.com/ObolNetwork/charon/commit/094953a)). Feature flags are added and removed between releases as functionality graduates to stable and is eventually always-on, so check the [CLI reference](../../learn/charon/charon-cli-reference.md) or run `charon run --help` for the current, authoritative list.
+This table reflects Charon `v2.0.0-rc5` (commit [`dcf45ba`](https://github.com/ObolNetwork/charon/commit/dcf45ba3a3cde5753b1d9b58e981abdfaec2c0d6)). Feature flags are added and removed between releases as functionality graduates to stable and is eventually always-on, so check the [CLI reference](../../learn/charon/charon-cli-reference.md) or run `charon run --help` for the current, authoritative list.
 
 | Flag Name | Status | Default | Description |
 |---|---|---|---|
@@ -54,16 +54,14 @@ This table reflects Charon `v1.10.0-dev` (commit [`094953a`](https://github.com/
 | `consensus_participate` | Stable | Enabled | Lets a node participate in an ongoing consensus round while it is still waiting for unsigned duty data from its beacon node. |
 | `proposal_timeout` | Stable | Enabled | Uses a longer, 1.5-second first consensus round timeout for proposal duties before the Gloas fork. From the fork, proposal duties use the [Gloas proposer timer](consensus-protocols.md#gloas-proposer-timer) instead. |
 | `fetch_only_commidx_0` | Stable | Enabled | Queries the beacon node for attestation data only for committee index 0. |
+| `sse_reorg_duties` | Stable | Enabled | Lets the scheduler refresh duties when a chain reorg occurs. |
+| `fetch_att_on_block` | Stable | Enabled | Fetches attestation data as soon as the beacon node reports a new head over SSE, instead of waiting for the attestation due time, and drops data that does not vote for that head. Falls back to fetching at the due time if no head event arrives in time. |
 | `linear` | Alpha | Disabled | Uses a linear round timer for proposer consensus rounds; takes precedence over `eager_double_linear` when both are active. From the Gloas fork, it instead votes for the [Gloas proposer timer](consensus-protocols.md#gloas-proposer-timer) that gives three leaders a chance at a timely block, used by the whole cluster once a threshold of nodes enable it. |
-| `aggsigdb_v2` | Alpha | Disabled | Uses a newer, simpler implementation of the `aggsigdb` component. |
 | `json_requests` | Alpha | Disabled | Uses JSON (instead of SSZ) requests when talking to the eth2 beacon node client. |
 | `gnosis_block_hotfix` | Alpha | Disabled (auto-enabled on Gnosis/Chiado) | Applies an SSZ fix required by the Gnosis and Chiado networks. Charon automatically enables this feature when the configured network is Gnosis or Chiado, unless an operator explicitly disables it. |
-| `sse_reorg_duties` | Alpha | Disabled | Lets the scheduler refresh duties when a chain reorg occurs. |
 | `attestation_inclusion` | Alpha | Disabled | Tracks on-chain inclusion of attestations. This was previously always-on behavior, but tracking inclusion after the Electra upgrade adds enough load on the beacon node that it can throttle other duties, so it is now opt-in. |
 | `quic` | Alpha | Disabled | Enables the QUIC transport protocol in libp2p networking. |
-| `chain_split_halt` | Alpha | Disabled | Compares the locally fetched attestation's target and source against the leader's proposed attestation; if they differ, Charon does not sign the attestation. |
-| `fetch_att_on_block` | Alpha | Disabled | Fetches attestation data as soon as a block-processing event is received from the beacon node over SSE, falling back to the standard one-third-of-slot timing if no block event arrives in time. |
-| `fetch_att_on_block_with_delay` | Alpha | Disabled | Fetches attestation data with an added 300ms delay. Combined with `fetch_att_on_block`, uses one-third-of-slot-plus-300ms as the fallback timeout; used alone, it uses that same timeout directly. |
+| `chain_split_halt` | Alpha | Disabled | Compares the locally fetched attestation's target and source against the leader's proposed attestation; if they differ, or the leader proposes an attestation for a validator without a local duty, Charon does not sign the attestation. |
 | `disable_duties_cache` | Alpha | Disabled | Safety switch to disable the internal duties cache. |
 | `mock_alpha` | Alpha | Disabled | Internal/experimental placeholder feature used only for testing the feature flag system itself; it has no functional effect. |
 
