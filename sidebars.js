@@ -425,7 +425,7 @@ const sidebars = {
         {
           "type": "doc",
           "id": "advanced-and-troubleshooting/advanced/consensus-protocols",
-          "label": "Consensus Protocols"
+          "label": "Configure Consensus"
         },
         {
           "type": "doc",

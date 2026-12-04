@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Gloas consensus rounds across a slot">
+<rect x="0.5" y="0.5" width="959" height="419" rx="10" fill="#ffffff" stroke="#e3e7ec"/>
+<text x="24.0" y="34.0" font-size="15" fill="#1f2933" text-anchor="start" font-weight="600">Gloas consensus rounds across a 12s slot</text>
+<text x="24.0" y="54.0" font-size="12" fill="#5f6b7a" text-anchor="start" font-weight="normal">L1, L2, …: the leader of each round, moving to the next operator index every round</text>
+<rect x="250.0" y="76.0" width="170.0" height="34" fill="#f4f6f8"/>
+<text x="335.0" y="97.5" font-size="12" fill="#4a5563" text-anchor="middle" font-weight="600">Block proposal</text>
+<rect x="420.0" y="76.0" width="170.0" height="34" fill="#eaeef2"/>
+<text x="505.0" y="97.5" font-size="12" fill="#4a5563" text-anchor="middle" font-weight="600">Attestation</text>
+<rect x="590.0" y="76.0" width="170.0" height="34" fill="#f4f6f8"/>
+<text x="675.0" y="97.5" font-size="12" fill="#4a5563" text-anchor="middle" font-weight="600">Aggregation</text>
+<rect x="760.0" y="76.0" width="170.0" height="34" fill="#eaeef2"/>
+<text x="845.0" y="97.5" font-size="12" fill="#4a5563" text-anchor="middle" font-weight="600">Payload attestation</text>
+<text x="24.0" y="98.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="600">Slot intervals</text>
+<text x="24.0" y="144.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="600">Proposer, default</text>
+<text x="24.0" y="161.0" font-size="12" fill="#5f6b7a" text-anchor="start" font-weight="normal">due 0s · agree by ~2.7s</text>
+<rect x="251.0" y="130.0" width="83.0" height="32.0" rx="5" fill="#2fb383"/>
+<text x="292.5" y="150.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L1</text>
+<rect x="336.0" y="130.0" width="83.0" height="32.0" rx="5" fill="#2fb383"/>
+<text x="377.5" y="150.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L2</text>
+<rect x="421.0" y="130.0" width="83.0" height="32.0" rx="5" fill="#d5dae1"/>
+<text x="462.5" y="150.5" font-size="12" fill="#4a5563" text-anchor="middle" font-weight="600">L3</text>
+<line x1="252.0" y1="124.0" x2="252.0" y2="168.0" stroke="#d64545" stroke-width="2.5"/>
+<text x="24.0" y="196.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="600">Proposer, linear</text>
+<text x="24.0" y="213.0" font-size="12" fill="#5f6b7a" text-anchor="start" font-weight="normal">due 0s · agree by ~2.7s</text>
+<rect x="251.0" y="182.0" width="83.0" height="32.0" rx="5" fill="#2fb383"/>
+<text x="292.5" y="202.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L1</text>
+<rect x="336.0" y="182.0" width="32.0" height="32.0" rx="5" fill="#2fb383"/>
+<text x="352.0" y="202.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L2</text>
+<rect x="370.0" y="182.0" width="49.0" height="32.0" rx="5" fill="#2fb383"/>
+<text x="394.5" y="202.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L3</text>
+<rect x="421.0" y="182.0" width="66.0" height="32.0" rx="5" fill="#d5dae1"/>
+<text x="454.0" y="202.5" font-size="12" fill="#4a5563" text-anchor="middle" font-weight="600">L4</text>
+<line x1="252.0" y1="176.0" x2="252.0" y2="220.0" stroke="#d64545" stroke-width="2.5"/>
+<text x="24.0" y="248.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="600">Attester</text>
+<text x="24.0" y="265.0" font-size="12" fill="#5f6b7a" text-anchor="start" font-weight="normal">due 3s · before aggregation at 6s</text>
+<rect x="251.0" y="234.0" width="224.7" height="32.0" rx="5" fill="#2fb383"/>
+<text x="363.3" y="254.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L1</text>
+<rect x="477.7" y="234.0" width="54.7" height="32.0" rx="5" fill="#2fb383"/>
+<text x="505.0" y="254.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L2</text>
+<rect x="534.3" y="234.0" width="54.7" height="32.0" rx="5" fill="#2fb383"/>
+<text x="561.7" y="254.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L3</text>
+<rect x="591.0" y="234.0" width="111.3" height="32.0" rx="5" fill="#d5dae1"/>
+<text x="646.7" y="254.5" font-size="12" fill="#4a5563" text-anchor="middle" font-weight="600">L4</text>
+<rect x="704.3" y="234.0" width="168.0" height="32.0" rx="5" fill="#d5dae1"/>
+<text x="788.3" y="254.5" font-size="12" fill="#4a5563" text-anchor="middle" font-weight="600">L5</text>
+<line x1="420.0" y1="228.0" x2="420.0" y2="272.0" stroke="#d64545" stroke-width="2.5"/>
+<text x="24.0" y="300.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="600">Payload attestation</text>
+<text x="24.0" y="317.0" font-size="12" fill="#5f6b7a" text-anchor="start" font-weight="normal">due 9s · before the next slot</text>
+<rect x="591.0" y="286.0" width="224.7" height="32.0" rx="5" fill="#2fb383"/>
+<text x="703.3" y="306.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L1</text>
+<rect x="817.7" y="286.0" width="54.7" height="32.0" rx="5" fill="#2fb383"/>
+<text x="845.0" y="306.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L2</text>
+<rect x="874.3" y="286.0" width="54.7" height="32.0" rx="5" fill="#2fb383"/>
+<text x="901.7" y="306.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">L3</text>
+<line x1="760.0" y1="280.0" x2="760.0" y2="324.0" stroke="#d64545" stroke-width="2.5"/>
+<line x1="250.0" y1="342.0" x2="930.0" y2="342.0" stroke="#5f6b7a" stroke-width="1"/>
+<line x1="250.0" y1="342.0" x2="250.0" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="250.0" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">0s</text>
+<line x1="306.7" y1="342.0" x2="306.7" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="306.7" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">1s</text>
+<line x1="363.3" y1="342.0" x2="363.3" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="363.3" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">2s</text>
+<line x1="420.0" y1="342.0" x2="420.0" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="420.0" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">3s</text>
+<line x1="476.7" y1="342.0" x2="476.7" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="476.7" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">4s</text>
+<line x1="533.3" y1="342.0" x2="533.3" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="533.3" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">5s</text>
+<line x1="590.0" y1="342.0" x2="590.0" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="590.0" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">6s</text>
+<line x1="646.7" y1="342.0" x2="646.7" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="646.7" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">7s</text>
+<line x1="703.3" y1="342.0" x2="703.3" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="703.3" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">8s</text>
+<line x1="760.0" y1="342.0" x2="760.0" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="760.0" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">9s</text>
+<line x1="816.7" y1="342.0" x2="816.7" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="816.7" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">10s</text>
+<line x1="873.3" y1="342.0" x2="873.3" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="873.3" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">11s</text>
+<line x1="930.0" y1="342.0" x2="930.0" y2="347.0" stroke="#5f6b7a" stroke-width="1"/>
+<text x="930.0" y="362.0" font-size="11" fill="#5f6b7a" text-anchor="middle" font-weight="normal">12s</text>
+<rect x="24.0" y="384.0" width="14.0" height="14.0" rx="3" fill="#2fb383"/>
+<text x="44.0" y="395.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal">Round starts in time for the duty</text>
+<rect x="290.0" y="384.0" width="14.0" height="14.0" rx="3" fill="#d5dae1"/>
+<text x="310.0" y="395.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal">Round starts too late: the result is late</text>
+<line x1="610.0" y1="382.0" x2="610.0" y2="400.0" stroke="#d64545" stroke-width="2.5"/>
+<text x="622.0" y="395.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal">Due time of the duty's data</text>
+</svg>

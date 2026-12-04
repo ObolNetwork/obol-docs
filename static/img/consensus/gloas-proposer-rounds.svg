@@ -47,5 +47,5 @@
 <rect x="24" y="237" width="14" height="14" rx="3" fill="#2fb383"/>
 <text x="44.0" y="248.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal">Round starts before 3s: its leader can still get a timely block agreed</text>
 <rect x="500" y="237" width="14" height="14" rx="3" fill="#d5dae1"/>
-<text x="520.0" y="248.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal">Round starts at 3s or later: late block</text>
+<text x="520.0" y="248.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal">Round starts at 3s or later: missed block</text>
 </svg>
