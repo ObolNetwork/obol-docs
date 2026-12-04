@@ -87,7 +87,7 @@ Charon defaults to schema version `v1.10.0` for new clusters and still reads clu
 | Version | Added |
 | --- | --- |
 | `v1.10.0` | `target_gas_limit` (defaults to `36000000` when not set) and `compounding`, which creates validators with `0x02` compounding withdrawal credentials. |
-| `v1.9.0` | `consensus_protocol`, the cluster's preferred [consensus protocol](../../advanced-and-troubleshooting/advanced/consensus-protocols.md). When not set, `qbft` is used. |
+| `v1.9.0` | `consensus_protocol`, the cluster's preferred [consensus protocol](../../advanced-and-troubleshooting/advanced/consensus-protocols.md#consensus-protocol). When not set, `qbft` is used. |
 | `v1.8.0` | `deposit_amounts`, a list of [partial deposit](../../advanced-and-troubleshooting/advanced/partial-deposit.md) amounts in gwei that must sum to between 32 and 2048 ETH. When not set, deposits of 1 ETH and 32 ETH are generated. In the lock file, `deposit_data` is replaced by `partial_deposit_data`. |
 | `v1.7.0` | `builder_registration` per distributed validator (pre-generated MEV registrations) and `node_signatures` in the lock file. |
 | `v1.6.0` | `deposit_data` per distributed validator in the lock file, so anyone holding the lock, such as the creator, can activate the validators. |

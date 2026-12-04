@@ -74,7 +74,7 @@ https://obol.org/llms.txt.
 - [Advanced Docker Configs](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/adv-docker-configs.md): Use advanced docker-compose features to have more flexibility and power to change the default configuration.
 - [Assign OVM Roles](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/assign-ovm-roles.md): Learn how to assign permissions within the Obol Validator Manager (OVM) smart contract using the efficient bitwise role system.
 - [NAT Hole Punching](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/hole-punching.md): Achieve a P2P direct connection under a private IP (NAT hole punching).
-- [Consensus Protocols](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/consensus-protocols.md): How Charon's pluggable consensus layer lets a cluster agree on duty data, and how operators can select a preferred protocol.
+- [Configure Consensus](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/consensus-protocols.md): How to configure Charon's consensus round timers, including the Gloas attester and proposer timers.
 - [Charon Feature Flags](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/feature-flags.md): How Charon's feature flags gate alpha and beta functionality, and how operators can enable, disable, or observe them.
 - [Errors & Resolutions](https://docs.obol.org/next/advanced-and-troubleshooting/troubleshooting/errors.md): Errors & Resolutions
 - [Handling DKG Failure](https://docs.obol.org/next/advanced-and-troubleshooting/troubleshooting/dkg_failure.md): Handling DKG failure
