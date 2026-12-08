@@ -180,7 +180,7 @@ Every change to the proposer config, such as a new fee recipient, gas limit or b
    | The direct builders | `--builder-urls`, in order of preference, which replaces the current list. Optionally `--builder-min-bid`, `--builder-boost-factor` and `--builder-max-execution-payment` |
    | Remove the direct builders | `--no-builders` |
 
-   To make sure every operator runs exactly the same change, one person can write it into a proposal file and send it to the others, as described in [Share the Change as a Proposal File](#share-the-change-as-a-proposal-file).
+   To make sure every operator runs exactly the same change, one person can write it into a candidate proposer config file and send it to the others, as described in [Share the Change as a Candidate Proposer Config](#share-the-change-as-a-candidate-proposer-config).
 
 3. **At the agreed time, every operator runs the ceremony with the same flags.** For example, to raise the gas limit:
 
@@ -197,27 +197,27 @@ Every change to the proposer config, such as a new fee recipient, gas limit or b
 
 6. **Update the validator client.** Run `charon alpha validator config <client>` again and restart the validator client, as described in [Validator Clients](#validator-clients). Until then, the validator client keeps signing with the old settings.
 
-### Share the Change as a Proposal File
+### Share the Change as a Candidate Proposer Config
 
 Instead of every operator typing the change flags, one person prepares the change once:
 
-1. **Write the proposal file.** Anyone with the cluster lock and the proposer config of any node can do this, an operator or not:
+1. **Write the candidate proposer config file.** Anyone with the cluster lock and the proposer config of any node can do this, an operator or not:
 
    ```sh
    docker run -u $(id -u):$(id -g) --rm -v "$(pwd)/:/opt/charon" obolnetwork/charon:v2.0.0 alpha proposer prepare \
-     --output-file=.charon/proposal.json \
+     --output-file=.charon/candidate-proposer-config.json \
      --gas-limit=300000000
    ```
 
-2. **Send `proposal.json` to every operator**, who puts it in their `.charon` directory. Alternatively, host it at an HTTP URL, which every operator passes to `--proposal-file` instead of the path.
+2. **Send `candidate-proposer-config.json` to every operator**, who puts it in their `.charon` directory. Alternatively, host it at an HTTP URL, which every operator passes to `--candidate-proposer-config-file` instead of the path.
 
 3. **At the agreed time, every operator runs the ceremony with the file** in place of the change flags, then continues from step 4 of [Change a Setting](#change-a-setting):
 
    ```sh
-   docker run -u $(id -u):$(id -g) --rm -it -v "$(pwd)/:/opt/charon" obolnetwork/charon:v2.0.0 alpha proposer edit --proposal-file=.charon/proposal.json
+   docker run -u $(id -u):$(id -g) --rm -it -v "$(pwd)/:/opt/charon" obolnetwork/charon:v2.0.0 alpha proposer edit --candidate-proposer-config-file=.charon/candidate-proposer-config.json
    ```
 
-A proposal file only applies to the revision it was prepared for. Once the proposer config has changed, prepare a new one.
+A candidate proposer config file only applies to the revision it was prepared for. Once the proposer config has changed, prepare a new one.
 
 ### Change a Setting Without Every Operator
 
