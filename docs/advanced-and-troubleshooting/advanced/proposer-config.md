@@ -75,7 +75,7 @@ The validator clients read these values from their own settings files, so every 
 
 Each version of the proposer config has a revision number:
 
-- **Revision 0** is unsigned. A node of an existing cluster writes it on its first start of Charon `v2.0.0`, with the cluster lock's fee recipients, a `200000000` gas limit and the direct builders the operator chose, as described in [Setting Up for the Gloas Fork](#setting-up-for-the-gloas-fork).
+- **Revision 0** is unsigned. A node of an existing cluster writes it on its first start of Charon `v2.0.0`, with the cluster lock's fee recipients, a `200000000` gas limit and the direct builders from `--proposer-config-builder-urls`, as described in [Setting Up for the Gloas Fork](#setting-up-for-the-gloas-fork).
 - **Revision 1 and later** are signed by at least a threshold of operators. The `revision_hash` covers the proposer config and is the same on every node, and each operator signs it with its Charon ENR private key. Charon verifies the signatures against the operators in the cluster lock on start.
 
 `charon alpha proposer` shows the proposer config and names its revision as `N:hash`, for example `2:0x77ab…20d4`. Nodes with the same proposer config show the same name.
@@ -84,20 +84,19 @@ Charon reloads the proposer config when the file changes. A file with an invalid
 
 ## Setting Up for the Gloas Fork
 
-An existing cluster has no proposer config before Charon `v2.0.0`. Charon writes revision 0 on its first start and does not start without a choice of direct builders, so prepare the settings that go into it before upgrading:
+An existing cluster has no proposer config before Charon `v2.0.0`. Charon writes revision 0 on its first start, so prepare the settings that go into it before upgrading:
 
 1. **Agree on the settings with the other operators.** The fee recipients come from the cluster lock, or from the builder registration overrides file if you [changed a fee recipient](change-fee-recipient.md). The gas limit and the direct builders come from flags on `charon run`:
 
    | Setting | Flag | Default |
    | --- | --- | --- |
    | Gas limit | `--proposer-config-gas-limit` | `200000000` |
-   | Direct builders | `--proposer-config-builder-urls` | required, unless no direct builders |
-   | No direct builders, P2P builders only | `--proposer-config-no-builders` | required, unless direct builders |
+   | Direct builders | `--proposer-config-builder-urls` | none, P2P builders only |
    | Minimum bid | `--proposer-config-builder-min-bid` | `0` gwei |
    | Builder boost factor | `--proposer-config-builder-boost-factor` | `100` |
    | Maximum execution payment | `--proposer-config-builder-max-execution-payment` | `0` gwei |
 
-   Set these flags identically on every node. Every node needs either `--proposer-config-builder-urls` or `--proposer-config-no-builders`: without a proposer config and without one of the two, Charon does not start. `--proposer-config-no-builders` excludes the `--proposer-config-builder-*` flags. P2P builders need no configuration.
+   Set these flags identically on every node. P2P builders need no configuration. If `--builder-api` is enabled and the proposer config has no direct builders, Charon warns on start.
 
 2. **Upgrade every node to Charon `v2.0.0` before the fork.** Each node writes revision 0 to `.charon/vc-config/proposer-config.json` on start.
 
