@@ -121,15 +121,27 @@ Voluntary exit can be submitted directly through Charon. This approach is valida
 
 **Step 1: Submit partial exit**
 
+:::info
+Run these commands in your node's folder. The running Charon container can't sign exits since CDVN `v2.0.0-rc5` and LCDVN `v0.3.16`: it no longer sees the validator key shares. So `charon exit sign` runs in a separate container with `.charon` mounted:
+
+- `--network`: your Compose project name followed by `_dvnode`. It's `charon-distributed-validator-node_dvnode` for a CDVN checkout in its default folder, and `lido-charon-distributed-validator-node_dvnode` for LCDVN. List them with `docker network ls`.
+- `<CHARON_VERSION>`: the Charon version your node runs, as shown by `docker compose images charon`.
+- `<CL>`: your consensus client's service, the `CL` value in your `.env` (e.g. `cl-lighthouse`). If you use an external beacon node, give its URL instead.
+
+The fetch and broadcast commands below don't need the key shares, so they still run in the Charon container.
+:::
+
 <Tabs>
 <TabItem value="single-validator" label="Single Validator">
 Following command signs a partial exit for a specific validator pubkey.
 
 ```sh
-docker exec -it charon-distributed-validator-node-charon-1 /bin/sh -c 'charon exit sign \
---beacon-node-endpoints="http://lighthouse:5052" \
+docker run --rm --network charon-distributed-validator-node_dvnode \
+-v "$PWD/.charon:/opt/charon/.charon" \
+obolnetwork/charon:<CHARON_VERSION> exit sign \
+--beacon-node-endpoints="http://<CL>:5052" \
 --validator-public-key="<VALIDATOR_PUBLIC_KEY>" \
---exit-epoch=256'
+--exit-epoch=256
 ```
 
 Replace `<VALIDATOR_PUBLIC_KEY>` with the validator's full pubkey (as visible in Ethereum).
@@ -139,10 +151,12 @@ Replace `<VALIDATOR_PUBLIC_KEY>` with the validator's full pubkey (as visible in
 Following command signs partial exits for all validators.
 
 ```sh
-docker exec -it charon-distributed-validator-node-charon-1 /bin/sh -c 'charon exit sign \
---beacon-node-endpoints="http://lighthouse:5052" \
+docker run --rm --network charon-distributed-validator-node_dvnode \
+-v "$PWD/.charon:/opt/charon/.charon" \
+obolnetwork/charon:<CHARON_VERSION> exit sign \
+--beacon-node-endpoints="http://<CL>:5052" \
 --all \
---exit-epoch=256'
+--exit-epoch=256
 ```
 </TabItem>
 </Tabs>
@@ -581,15 +595,27 @@ Voluntary exit can be submitted directly through Charon. This approach is valida
 
 **Step 1: Submit partial exit**
 
+:::info
+Run these commands in your node's folder. The running Charon container can't sign exits since CDVN `v2.0.0-rc5` and LCDVN `v0.3.16`: it no longer sees the validator key shares. So `charon exit sign` runs in a separate container with `.charon` mounted:
+
+- `--network`: your Compose project name followed by `_dvnode`. It's `charon-distributed-validator-node_dvnode` for a CDVN checkout in its default folder, and `lido-charon-distributed-validator-node_dvnode` for LCDVN. List them with `docker network ls`.
+- `<CHARON_VERSION>`: the Charon version your node runs, as shown by `docker compose images charon`.
+- `<CL>`: your consensus client's service, the `CL` value in your `.env` (e.g. `cl-lighthouse`). If you use an external beacon node, give its URL instead.
+
+The fetch and broadcast commands below don't need the key shares, so they still run in the Charon container.
+:::
+
 <Tabs>
 <TabItem value="single-validator" label="Single Validator">
 Following command signs a partial exit for a specific validator pubkey.
 
 ```sh
-docker exec -it charon-distributed-validator-node-charon-1 /bin/sh -c 'charon exit sign \
---beacon-node-endpoints="http://lighthouse:5052" \
+docker run --rm --network charon-distributed-validator-node_dvnode \
+-v "$PWD/.charon:/opt/charon/.charon" \
+obolnetwork/charon:<CHARON_VERSION> exit sign \
+--beacon-node-endpoints="http://<CL>:5052" \
 --validator-public-key="<VALIDATOR_PUBLIC_KEY>" \
---exit-epoch=194048'
+--exit-epoch=194048
 ```
 
 Replace `<VALIDATOR_PUBLIC_KEY>` with the validator's full pubkey (as visible in Ethereum).
@@ -599,10 +625,12 @@ Replace `<VALIDATOR_PUBLIC_KEY>` with the validator's full pubkey (as visible in
 Following command signs partial exits for all validators.
 
 ```sh
-docker exec -it charon-distributed-validator-node-charon-1 /bin/sh -c 'charon exit sign \
---beacon-node-endpoints="http://lighthouse:5052" \
+docker run --rm --network charon-distributed-validator-node_dvnode \
+-v "$PWD/.charon:/opt/charon/.charon" \
+obolnetwork/charon:<CHARON_VERSION> exit sign \
+--beacon-node-endpoints="http://<CL>:5052" \
 --all \
---exit-epoch=194048'
+--exit-epoch=194048
 ```
 </TabItem>
 </Tabs>
