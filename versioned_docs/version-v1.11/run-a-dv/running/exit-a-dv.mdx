@@ -129,6 +129,26 @@ Voluntary exit can be submitted directly through Charon. This approach is valida
 
 **Step 1: Submit partial exit**
 
+:::info
+**LCDVN `v0.3.16` and later, and CDVN `v2.0.0-rc5` and later:** the running Charon container no longer sees the validator key shares, so `charon exit sign` must run in a separate container with `.charon` mounted. Run this from your node's folder instead of the `docker exec` command:
+
+```sh
+docker run --rm --network <PROJECT>_dvnode \
+-v "$PWD/.charon:/opt/charon/.charon" \
+obolnetwork/charon:<CHARON_VERSION> exit sign \
+--beacon-node-endpoints="http://<CL>:5052" \
+--validator-public-key="<VALIDATOR_PUBLIC_KEY>" \
+--exit-epoch=<EPOCH>
+```
+
+- `<PROJECT>`: your Compose project name, usually the folder name (e.g. `lido-charon-distributed-validator-node`). List the networks with `docker network ls`.
+- `<CHARON_VERSION>`: the version from `docker compose images charon`.
+- `<CL>`: your consensus client's service (e.g. `cl-lighthouse`).
+- Use `--all` instead of `--validator-public-key` to sign for all validators, and the exit epoch from the command below as `<EPOCH>`.
+
+The fetch and broadcast commands still run in the Charon container.
+:::
+
 <Tabs>
 <TabItem value="single-validator" label="Single Validator">
 Following command signs a partial exit for a specific validator pubkey.
@@ -588,6 +608,26 @@ Once a validator has broadcasted an exit message, it must continue to validate f
 Voluntary exit can be submitted directly through Charon. This approach is validator client agnostic as Charon abstracts validator client's native exit commands underneath.
 
 **Step 1: Submit partial exit**
+
+:::info
+**LCDVN `v0.3.16` and later, and CDVN `v2.0.0-rc5` and later:** the running Charon container no longer sees the validator key shares, so `charon exit sign` must run in a separate container with `.charon` mounted. Run this from your node's folder instead of the `docker exec` command:
+
+```sh
+docker run --rm --network <PROJECT>_dvnode \
+-v "$PWD/.charon:/opt/charon/.charon" \
+obolnetwork/charon:<CHARON_VERSION> exit sign \
+--beacon-node-endpoints="http://<CL>:5052" \
+--validator-public-key="<VALIDATOR_PUBLIC_KEY>" \
+--exit-epoch=<EPOCH>
+```
+
+- `<PROJECT>`: your Compose project name, usually the folder name (e.g. `lido-charon-distributed-validator-node`). List the networks with `docker network ls`.
+- `<CHARON_VERSION>`: the version from `docker compose images charon`.
+- `<CL>`: your consensus client's service (e.g. `cl-lighthouse`).
+- Use `--all` instead of `--validator-public-key` to sign for all validators, and the exit epoch from the command below as `<EPOCH>`.
+
+The fetch and broadcast commands still run in the Charon container.
+:::
 
 <Tabs>
 <TabItem value="single-validator" label="Single Validator">
