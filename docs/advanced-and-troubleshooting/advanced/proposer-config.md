@@ -69,13 +69,13 @@ The validator clients read these values from their own settings files, so every 
 | `min_bid` | The minimum bid in gwei. A lower bid loses to the locally built block. |
 | `builder_boost_factor` | The percentage applied to bids when comparing them to the locally built block, `100` by default. |
 | `max_execution_payment` | The maximum execution layer payment in gwei counted when valuing a bid. `0`, the default, counts only trustless bids. |
-| `builders` | The direct builders' URLs, in order of preference. An entry can override `min_bid`, `builder_boost_factor` and `max_execution_payment` for its builder. |
+| `builders` | The direct builders' URLs, in order of preference. Each entry holds only a `url`: `min_bid`, `builder_boost_factor` and `max_execution_payment` apply to every builder. |
 
 ### Revisions
 
 Each version of the proposer config has a revision number:
 
-- **Revision 0** is unsigned. A node of an existing cluster writes it on its first start of Charon `v2.0.0`, with the cluster lock's fee recipients, a `200000000` gas limit and the direct builders from `--proposer-config-builder-urls`, as described in [Setting Up for the Gloas Fork](#setting-up-for-the-gloas-fork).
+- **Revision 0** is unsigned. A node of an existing cluster writes it on its first start of Charon `v2.0.0`, with the cluster lock's fee recipients, and the gas limit and direct builders from the `--proposer-config-*` flags, as described in [Setting Up for the Gloas Fork](#setting-up-for-the-gloas-fork).
 - **Revision 1 and later** are signed by at least a threshold of operators. The `revision_hash` covers the proposer config and is the same on every node, and each operator signs it with its Charon ENR private key. Charon verifies the signatures against the operators in the cluster lock on start.
 
 `charon alpha proposer` shows the proposer config and names its revision as `N:hash`, for example `2:0x77ab…20d4`. Nodes with the same proposer config show the same name.
@@ -141,7 +141,7 @@ No validator client reads Charon's proposer config directly. `charon alpha valid
 docker compose exec charon charon alpha validator config lodestar
 ```
 
-It writes the client's settings files and `vc-flags.txt` to `.charon/validator-config/<client>`. `vc-flags.txt` lists the flags the validator client needs in a distributed validator, one per line, to add to its command. At the time of writing, the validator clients take the proposer config as follows:
+It writes the client's settings files and `vc-flags.txt` to `.charon/validator-config/<client>`. `vc-flags.txt` lists the flags the validator client needs in a distributed validator, one per line, to add to its command. If `charon run` has `--builder-api` enabled, pass `--builder-api` to `alpha validator config` too, so the validator client keeps requesting builder blocks before the Gloas fork. At the time of writing, the validator clients take the proposer config as follows:
 
 | Client | Fee recipients and gas limit | Direct builders |
 | --- | --- | --- |
