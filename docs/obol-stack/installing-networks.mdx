@@ -104,20 +104,18 @@ Deploy a full Ethereum node with configurable execution and consensus clients.
 
 Each Obol Stack release pins one version of every client. `obol network sync` moves a node to the versions of the `obol` you run.
 
-| Execution client | v0.19.0 | Consensus client | v0.19.0 |
+| Execution client | v0.20.0 | Consensus client | v0.20.0 |
 | --- | --- | --- | --- |
-| reth (default) | v2.11.0 | lighthouse (default) | v8.3.3 |
-| geth | v1.17.10 | prysm | v7.3.2 |
-| nethermind | 2.3.0-rc | teku | 26.11.0 |
-| besu | 26.11.3 | nimbus | v26.10.2 |
-| erigon | v3.8.2 | lodestar | v1.51.0 |
-| | | grandine | 2.0.6 |
-| | | silver | v0.1.0-alpha.23 |
-
-Nethermind is on a release candidate because 2.2.2 doesn't know the Sepolia Amsterdam fork, which activated on 2026-10-06.
+| reth (default) | v2.12.0 | lighthouse (default) | v8.4.0-rc.1 on Hoodi, v8.3.3 elsewhere |
+| geth | v1.17.11 | prysm | v7.4.0 |
+| nethermind | 2.3.0 | teku | 26.11.1 |
+| besu | 26.11.3 | nimbus | v26.11.2 |
+| erigon | v3.8.3 | lodestar | v2.0.0 |
+| | | grandine | 3.0.0-rc.5 on Hoodi, 2.0.6 elsewhere |
+| | | silver | v0.1.0-alpha.27 |
 
 :::warning[Hoodi's Gloas/Amsterdam fork]
-Hoodi's Gloas/Amsterdam fork is planned for epoch 143616, at 2026-12-15 19:12:24 UTC. In Obol Stack v0.19.0 only Besu 26.11.3 and Silver alpha.23 schedule it. The other clients, including the default reth and Lighthouse, need a later Obol Stack release. If you run a Hoodi node, upgrade the Obol Stack and run `obol network sync` before the fork, or your node stops following Hoodi.
+Hoodi forks to Gloas/Amsterdam at epoch 143616, at 2026-12-15 19:12:24 UTC. Every client in Obol Stack v0.20.0 schedules it; in v0.19.0 only Besu and Silver did. Lighthouse and Grandine are on release candidates on Hoodi only, because their first releases that schedule the fork are RCs. If you run a Hoodi node, upgrade to v0.20.0 and run `obol network sync ethereum/<id>` before the fork, or your node stops following Hoodi. The sync restarts the clients once and keeps their data. A Hoodi DV also needs `dv-pod` chart 0.25.0 (see [Run a DV](run-a-dv.md)).
 :::
 
 ### Examples
@@ -360,7 +358,7 @@ From v0.19.0, sync checks the running images first:
   # Pin Silver to a specific release
   silver:
     image:
-      tag: v0.1.0-alpha.23
+      tag: v0.1.0-alpha.27
   ```
 
 * **Some upgrades can't reuse the existing data.** Silver changed its storage format in v0.1.0-alpha.18, and Obol Stack v0.18 ran alpha.13, so every Silver node needs a fresh checkpoint sync when it moves to v0.19. Sync detects this, prints the steps and asks first; without a terminal it needs `--yes`. It never deletes data itself:
@@ -382,7 +380,7 @@ A StatefulSet doesn't roll a pod that never became ready, so a client that was c
 
 ### Silver
 
-Silver is an alpha client. Notes for running it in the Obol Stack (v0.19.0):
+Silver is an alpha client. Notes for running it in the Obol Stack (v0.19.0 and later):
 
 * Its beacon API only answers requests whose `Host` is an IP address, `localhost`, or a name the Stack configures: the deployment's `ethereum-beacon` service names and `host.docker.internal`. Other names get `403 host not allowed`. To allow more, set `silver.config` in `overrides.yaml`. It replaces the Stack's whole block, so repeat its lines:
 
@@ -402,7 +400,7 @@ Silver is an alpha client. Notes for running it in the Obol Stack (v0.19.0):
   obol network sync ethereum/hoodi-lighthouse
   ```
 
-  Then point whatever used the Silver node, such as a dv-pod's `charon.beaconNodeEndpoints`, at `ethereum-beacon.ethereum-hoodi-lighthouse`. On Hoodi, Lighthouse in v0.19.0 doesn't schedule the Gloas fork (see [Client versions](#client-versions)).
+  Then point whatever used the Silver node, such as a dv-pod's `charon.beaconNodeEndpoints`, at `ethereum-beacon.ethereum-hoodi-lighthouse`. On Hoodi, Lighthouse schedules the Gloas fork from Obol Stack v0.20.0 (see [Client versions](#client-versions)).
 
 ### Delete a deployment
 

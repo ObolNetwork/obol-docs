@@ -183,12 +183,12 @@ helm repo update
 helm search repo obol/dv-pod --versions | head
 ```
 
-Pass the version you choose with `--version` on every `helm install` and `helm upgrade`, so you never pick up a new chart by accident. The commands below use `0.24.0`, which runs Charon `v1.11.4`.
+Pass the version you choose with `--version` on every `helm install` and `helm upgrade`, so you never pick up a new chart by accident. The commands below use `0.25.0`, which runs Charon `v2.0.0-rc6` on Hoodi and Sepolia (both need Charon v2 for Gloas) and `v1.11.4` on mainnet.
 
 **2. Install the chart with your network and operator address:**
 
 ```sh
-helm upgrade --install my-dv-pod obol/dv-pod --version 0.24.0 \
+helm upgrade --install my-dv-pod obol/dv-pod --version 0.25.0 \
   --namespace dv-pod --create-namespace \
   --set mode=launchpad \
   --set network=hoodi \
@@ -472,7 +472,7 @@ The sidecar doesn't sign anything. You accept the cluster and sign with your ope
 If the creator made the cluster definition with `charon create dkg --publish` (the **CDVN** tab in Step 2) using your pod's ENR, point the same release, in the same namespace, at the definition's config hash instead. This works from `mode=enr` or `mode=launchpad`:
 
 ```sh
-helm upgrade my-dv-pod obol/dv-pod --version 0.24.0 -n dv-pod --reset-then-reuse-values \
+helm upgrade my-dv-pod obol/dv-pod --version 0.25.0 -n dv-pod --reset-then-reuse-values \
   --set mode=definition \
   --set dkg.definition.configHash=0x<CONFIG_HASH>
 ```
@@ -517,7 +517,7 @@ kubectl create secret generic validator-keys -n dv-pod \
 kubectl create configmap cluster-lock -n dv-pod \
   --from-file=.charon/cluster-lock.json
 
-helm upgrade --install my-dv-pod obol/dv-pod --version 0.24.0 \
+helm upgrade --install my-dv-pod obol/dv-pod --version 0.25.0 \
   --namespace dv-pod --create-namespace \
   --set mode=lock \
   --set network=hoodi \
@@ -786,7 +786,7 @@ With the Prysm validator client (its image has no `tar`, which `kubectl cp` need
 You can customize your deployment by upgrading the release with additional parameters:
 
 ```sh
-helm upgrade my-dv-pod obol/dv-pod --version 0.24.0 -n dv-pod \
+helm upgrade my-dv-pod obol/dv-pod --version 0.25.0 -n dv-pod \
   --reset-then-reuse-values \
   --set='charon.beaconNodeEndpoints[0]=<BEACON_NODE_ENDPOINT>' \
   --set='charon.builderApi=true' \
@@ -802,7 +802,7 @@ The chart supports five validator client types: `lighthouse` (default), `teku`, 
 If you prefer to run your own validator client outside the chart, disable the integrated one and point your external client at the Charon validator API:
 
 ```sh
-helm upgrade my-dv-pod obol/dv-pod --version 0.24.0 -n dv-pod \
+helm upgrade my-dv-pod obol/dv-pod --version 0.25.0 -n dv-pod \
   --reset-then-reuse-values \
   --set='validatorClient.enabled=false'
 ```
@@ -818,7 +818,7 @@ http://<RELEASE_NAME>.<NAMESPACE>.svc.cluster.local:3600
 Enable Prometheus service monitoring:
 
 ```sh
-helm upgrade my-dv-pod obol/dv-pod --version 0.24.0 -n dv-pod \
+helm upgrade my-dv-pod obol/dv-pod --version 0.25.0 -n dv-pod \
   --reset-then-reuse-values \
   --set='serviceMonitor.enabled=true'
 ```

@@ -9,7 +9,7 @@ slug: /obol-stack/run-a-dv
 A [distributed validator](../learn/intro/key-concepts.md) (DV) is split across several operators, and each one runs a Charon node and a validator client. The Obol Stack can host **your** part: a synced Ethereum node from `obol network`, a [`dv-pod`](https://github.com/ObolNetwork/helm-charts/tree/main/charts/dv-pod) app that runs Charon and a validator client against it, the Stack's Prometheus collecting its metrics, and the Hermes agent keeping an eye on all of it.
 
 :::info
-This page needs **Obol Stack v0.19.0 or later** and **`dv-pod` chart 0.24.0 or later**. Check your versions with `obol version` and `obol helm search repo obol/dv-pod --versions`. Running a dv-pod you installed with `obol helm` on an earlier version? See [Existing Helm installs](#existing-helm-installs).
+This page needs **Obol Stack v0.19.0 or later** and **`dv-pod` chart 0.24.0 or later**; on Hoodi, **v0.20.0** and chart **0.25.0** or later. Check your versions with `obol version` and `obol helm search repo obol/dv-pod --versions`. Running a dv-pod you installed with `obol helm` on an earlier version? See [Existing Helm installs](#existing-helm-installs).
 :::
 
 :::warning
@@ -17,7 +17,7 @@ The Obol Stack is alpha software. It works on mainnet, but start on Hoodi, and o
 :::
 
 :::warning[Gloas]
-Charon v1.11 (in `dv-pod` chart 0.24.0) doesn't support the Gloas fork yet; that comes with Charon v2.0.0. Sepolia has already forked, so don't start a new DV there. Hoodi's fork is planned for 2026-12-15: before then, your Ethereum node and your dv-pod both need a release that supports it (see [Hoodi's Gloas/Amsterdam fork](installing-networks.mdx#client-versions)).
+Hoodi forks to Gloas at 2026-12-15 19:12:24 UTC, and Sepolia already has. Every node of a Hoodi or Sepolia cluster needs Charon v2.0.0-rc5 or newer. `dv-pod` chart 0.25.0 runs Charon v2.0.0-rc6 on those networks and Charon v1.11.4 on mainnet, and refuses to render with a v1 `image.tag` on Hoodi or Sepolia. Your Ethereum node needs Obol Stack v0.20.0 too (see [Hoodi's Gloas/Amsterdam fork](installing-networks.mdx#client-versions)). For now, chart 0.25.0 doesn't pass Charon v2's proposer config to the validator client, so after the fork your cluster proposes locally built blocks only.
 :::
 
 ## Before you start
@@ -26,7 +26,7 @@ Charon v1.11 (in `dv-pod` chart 0.24.0) doesn't support the Gloas fork yet; that
 * The network you'll validate on, agreed with the other operators. This guide uses `hoodi`.
 * For the Launchpad route: the Ethereum address you'll connect to the [Launchpad](../learn/intro/launchpad.md) with (your operator address).
 * Your cluster-mates, and how you'll create the cluster: a [Launchpad invite](#launchpad-invite), or a [cluster definition](#cluster-definition-from-the-cli) made with `charon create dkg`.
-* The Charon version everyone will run. Charon's DKG only connects peers on the same minor version (for example, all `v1.11.x`). The `dv-pod` chart runs the DKG with the same Charon image it runs afterwards (chart 0.24.0 runs `v1.11.4`), so compare it with the other operators before the DKG.
+* The Charon version everyone will run. Charon's DKG only connects peers on the same minor version (for example, all `v2.0.x` on Hoodi). The `dv-pod` chart runs the DKG with the same Charon image it runs afterwards (chart 0.25.0 runs `v2.0.0-rc6` on Hoodi and Sepolia, `v1.11.4` on mainnet), so compare it with the other operators before the DKG.
 
 ## Step 1: Install and sync an Ethereum node
 
@@ -60,7 +60,7 @@ Install the chart as an [app](installing-apps.md), then deploy it. Run **one** o
 For a [Launchpad invite](#launchpad-invite), with your operator address:
 
 ```shell
-obol app install obol/dv-pod@0.24.0 --name dv-pod --id hoodi \
+obol app install obol/dv-pod@0.25.0 --name dv-pod --id hoodi \
   --set network=hoodi \
   --set charon.operatorAddress=<YOUR_OPERATOR_ADDRESS>
 obol app sync dv-pod/hoodi
@@ -69,7 +69,7 @@ obol app sync dv-pod/hoodi
 For a [cluster definition from the CLI](#cluster-definition-from-the-cli) that doesn't exist yet, publish your ENR first:
 
 ```shell
-obol app install obol/dv-pod@0.24.0 --name dv-pod --id hoodi \
+obol app install obol/dv-pod@0.25.0 --name dv-pod --id hoodi \
   --set network=hoodi \
   --set mode=enr
 obol app sync dv-pod/hoodi
@@ -334,7 +334,7 @@ obol helm list -n dv-pod                     # the release name and its chart ve
 obol app install obol/dv-pod@<CURRENT_VERSION> --name dv-pod --id hoodi \
   --namespace dv-pod --release dv-pod-hoodi --adopt
 obol app sync dv-pod/hoodi
-obol app upgrade dv-pod/hoodi --version 0.24.0
+obol app upgrade dv-pod/hoodi --version 0.25.0
 ```
 
 `values.yaml` starts from the release's current values. From then on, manage it as this page describes, with `dv-pod/hoodi` and namespace `dv-pod` instead of `dv-pod-hoodi`. If other Helm releases share the namespace, `obol app delete` removes only this one.
@@ -343,7 +343,7 @@ obol app upgrade dv-pod/hoodi --version 0.24.0
 
 ```shell
 obol helm repo update
-obol helm upgrade dv-pod-hoodi obol/dv-pod --version 0.24.0 -n dv-pod --reset-then-reuse-values --timeout=10m
+obol helm upgrade dv-pod-hoodi obol/dv-pod --version 0.25.0 -n dv-pod --reset-then-reuse-values --timeout=10m
 ```
 
 For Obol monitoring on such a release, create the Secret with `obol kubectl create secret generic obol-monitoring -n dv-pod --from-file=token="$f"` and add `--set centralMonitoring.enabled=true --set centralMonitoring.existingSecret=obol-monitoring` to the upgrade. `obol helm uninstall dv-pod-hoodi -n dv-pod` keeps the `charon-data` volume and the ENR Secret. Don't run `obol app delete` on it.
