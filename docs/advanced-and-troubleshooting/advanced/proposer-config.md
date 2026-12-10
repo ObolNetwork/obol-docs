@@ -106,30 +106,17 @@ An existing cluster has no proposer config before Charon `v2.0.0`. Charon writes
 
 The flags only seed revision 0. Once the file exists, changing them changes nothing: Charon warns that the flags differ from the file and keeps using the file. Change the proposer config with an [edit ceremony](#changing-the-proposer-config) instead, which signs revision 1. Until then, Charon warns after the fork that the proposer config is unsigned.
 
-To correct a mistake in revision 0, such as a typo in a builder URL, there is no need for an edit ceremony: stop charon, delete `.charon/vc-config/proposer-config.json`, correct the flags and start again Charon, which writes revision 0 again from the corrected flags. Do this only while the proposer config is unsigned. Keep in mind the validator client's config should also be updated with the newly created proposer config.
+To correct a mistake in revision 0, such as a typo in a builder URL, there is no need for an edit ceremony: stop charon, delete `.charon/vc-config/proposer-config.json`, correct the flags and start Charon again, which writes revision 0 again from the corrected flags. Do this only while the proposer config is unsigned. Then update the validator client, as described in [Validator Clients](#validator-clients).
+
+A proposer config written by Charon `v2.0.0-rc3` or earlier has a numeric `"version": 1`, which later versions cannot read. Charon logs an error, leaves the file in place and uses the settings from the cluster lock and flags in memory, while the validator client keeps reading the old file. Delete it the same way, so that Charon writes a current revision 0.
 
 ## New Clusters
 
-A cluster created with Charon `v2.0.0` gets a signed revision 1 at creation: `charon dkg` and `charon create cluster` sign it with the operators' keys. The fee recipients come from the cluster definition, and the gas limit and direct builders from the same `--proposer-config-*` flags, or from a seed file.
+A cluster created with Charon `v2.0.0` gets a signed revision 1 at creation: `charon dkg` and `charon create cluster` sign it with the operators' keys. The fee recipients come from the cluster definition.
 
-The seed file spares every operator setting the flags. Given any `--proposer-config-*` flag, `charon create dkg` writes it as `proposer-config-seed.json` next to `cluster-definition.json`:
-
-```json
-{
-  "version": "v1.0.0",
-  "default_config": {
-    "gas_limit": "200000000",
-    "builder": {
-      "min_bid": "0",
-      "builder_boost_factor": "100",
-      "max_execution_payment": "0",
-      "builders": [ { "url": "https://builder-a.example" } ]
-    }
-  }
-}
-```
-
-Send the seed file to every operator together with the cluster definition. Each operator passes it to the DKG with `--proposer-config-seed-file`, a path or an HTTP URL. The flags and the seed file cannot be combined. The DKG fails if operators pass different settings, before anything is signed.
+:::info
+How a new cluster chooses its gas limit and direct builders will change before Charon `v2.0.0` is final, and this section will be updated with it. Until then, release candidates take them from the same `--proposer-config-*` flags at the DKG, or from a `proposer-config-seed.json` that `charon create dkg` writes next to the cluster definition and each operator passes with `--proposer-config-seed-file`. Every operator must pass the same settings, or the DKG fails before anything is signed. A cluster created without builders can add them later with an [edit ceremony](#changing-the-proposer-config).
+:::
 
 The edit commands that change the cluster lock, such as adding operators or validators, sign the current proposer config again for the new lock. They write it to `vc-config/proposer-config.json` in their output directory, so use the whole output directory when switching to the new lock.
 
@@ -154,6 +141,10 @@ It writes the client's settings files and `vc-flags.txt` to `.charon/validator-c
 Nimbus and Lighthouse read their settings from the directory holding the validator keys. `charon alpha validator keys <client>` lays out the key shares the way the client expects, and Lighthouse needs `--lighthouse-dir` set to its data directory as Lighthouse sees it, for example `/root/.lighthouse/hoodi` in its container.
 
 The validator clients read their settings on start. After every change to the proposer config, run `charon alpha validator config <client>` again and restart the validator client: a restart alone keeps the old settings.
+
+:::tip
+The [CDVN](https://github.com/ObolNetwork/charon-distributed-validator-node) and [LCDVN](https://github.com/ObolNetwork/lido-charon-distributed-validator-node) repositories render the validator client's settings from the proposer config when the node starts, so there is no need to run `charon alpha validator config` yourself. To apply a changed proposer config, run `docker compose down` and then `docker compose up -d`.
+:::
 
 ## Changing the Proposer Config
 
@@ -188,9 +179,9 @@ Every change to the proposer config, such as a new fee recipient, gas limit or b
      --gas-limit=300000000
    ```
 
-   The command waits until every operator has joined.
+   The command waits until every operator has joined, with no time limit.
 
-4. **Confirm the change.** The command shows the change and asks each operator to confirm it before signing. Check it and answer `y`. If an operator declines or does not join, the ceremony fails for everyone and nothing changes.
+4. **Confirm the change.** The command shows the change and asks each operator to confirm it before signing. Check it and answer `y`. If an operator declines, the ceremony fails for everyone and nothing changes. If an operator does not join, the others keep waiting: stop the command with `Ctrl+C` and run it again later, or go ahead without them as described in [Change a Setting Without Every Operator](#change-a-setting-without-every-operator).
 
 5. **Check the result.** Once every operator has signed, each node writes the new revision to `.charon/vc-config/proposer-config.json` and keeps the previous one as `proposer-config-revision-<N>.json` next to it. Charon picks up the new file without a restart. Run `alpha proposer` again: every operator should see the new revision.
 
@@ -246,12 +237,12 @@ The Obol API can keep a copy of every signed revision, so a node that loses its 
 
 ## What the Proposer Config Replaces
 
-From the Gloas fork, Charon no longer submits builder registrations and takes the fee recipients and gas limit from the proposer config. The following become obsolete from the fork, and the cluster lock fields will be removed in a later version of the cluster configuration format:
+From the Gloas fork, Charon no longer submits builder registrations and takes the fee recipients and gas limit from the proposer config. The following become obsolete from the fork, and the builder registrations will be removed from the cluster lock in a later version of the cluster configuration format:
 
 | Obsolete | Replaced by |
 | --- | --- |
 | `builder_registration` of each validator in `cluster-lock.json` | Proposer preferences, signed ahead of each proposal |
-| `target_gas_limit` in the cluster definition | `gas_limit` in the proposer config |
+| `target_gas_limit` in the cluster definition, as the gas limit of builder registrations | `gas_limit` in the proposer config |
 | `fee_recipient_address` of each validator in the cluster definition, once the proposer config exists | `fee_recipient` in the proposer config. The definition's fee recipients still seed the proposer config of a new cluster |
 | The builder registration overrides file and the `charon feerecipient` commands | `charon alpha proposer edit`. `charon feerecipient fetch` refuses to run from the fork |
 
