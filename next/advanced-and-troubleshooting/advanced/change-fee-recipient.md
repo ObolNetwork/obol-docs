@@ -1,5 +1,9 @@
 # Change Fee Recipient
 
+:::warning
+This page applies before the Gloas fork only. From the Gloas fork, fee recipients and the gas limit come from the [proposer config](proposer-config.md) and are changed with `charon alpha proposer edit`, and `charon feerecipient fetch` refuses to run.
+:::
+
 The fee recipient address determines where transaction tips and MEV rewards are sent when a validator proposes a block. In a distributed validator cluster, the fee recipient and gas limit are set at cluster creation time and stored in the `cluster-lock.json` file. The `charon feerecipient` commands allow a threshold of operators to collaboratively update the fee recipient address and optionally the gas limit for one or more validators after the cluster has been created.
 
 :::info

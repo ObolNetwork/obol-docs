@@ -62,6 +62,7 @@ https://obol.org/llms.txt.
 - [Pre-Create a DV with an OVM](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/ovm-predeploy.md): Assign pre-created validators to customers on demand
 - [Enable MEV](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/enable-mev.md)
 - [Change Fee Recipient](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/change-fee-recipient.md): Change the fee recipient address for validators in a distributed validator cluster.
+- [Proposer Config](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/proposer-config.md): The proposer config: the signed file holding a cluster's fee recipients, gas limit and builders from the Gloas fork, how to set it up and how to change it.
 - [Combine DV Private Key Shares](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/quickstart-combine.md): Combine distributed validator private key shares to recover the validator private key.
 - [Beacon node authentication](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/beacon-node-authentication.md): Send authenticated requests to a beacon node protected by HTTP Basic, or header-based access control.
 - [Alter Withdrawal Addresses](https://docs.obol.org/next/advanced-and-troubleshooting/advanced/alter-withdrawal-addresses.md): Prepare an alternative deposit for an unused validator
