@@ -364,6 +364,11 @@ const sidebars = {
         },
         {
           "type": "doc",
+          "id": "advanced-and-troubleshooting/advanced/proposer-config",
+          "label": "Proposer Config"
+        },
+        {
+          "type": "doc",
           "id": "advanced-and-troubleshooting/advanced/quickstart-combine",
           "label": "Combine DV Private Key Shares"
         },
