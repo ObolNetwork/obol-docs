@@ -65,10 +65,10 @@ Files are installed to:
 
 <TabItem value="specific-version" label="Specific version">
 ```shell
-curl -fsSL https://stack.obol.org/v0.15.0 | bash
+curl -fsSL https://stack.obol.org/v0.20.0 | bash
 ```
 
-Use the current tag from the [GitHub releases](https://github.com/ObolNetwork/obol-stack/releases) page when newer than v0.15.0.
+Use the current tag from the [GitHub releases](https://github.com/ObolNetwork/obol-stack/releases) page when newer than v0.20.0.
 </TabItem>
 
 <TabItem value="development-mode" label="Development mode">
