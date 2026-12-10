@@ -108,14 +108,12 @@ The flags only seed revision 0. Once the file exists, changing them changes noth
 
 To correct a mistake in revision 0, such as a typo in a builder URL, there is no need for an edit ceremony: stop charon, delete `.charon/vc-config/proposer-config.json`, correct the flags and start Charon again, which writes revision 0 again from the corrected flags. Do this only while the proposer config is unsigned. Then update the validator client, as described in [Validator Clients](#validator-clients).
 
-A proposer config written by Charon `v2.0.0-rc3` or earlier has a numeric `"version": 1`, which later versions cannot read. Charon logs an error, leaves the file in place and uses the settings from the cluster lock and flags in memory, while the validator client keeps reading the old file. Delete it the same way, so that Charon writes a current revision 0.
-
 ## New Clusters
 
 A cluster created with Charon `v2.0.0` gets a signed revision 1 at creation: `charon dkg` and `charon create cluster` sign it with the operators' keys. The fee recipients come from the cluster definition.
 
 :::info
-How a new cluster chooses its gas limit and direct builders will change before Charon `v2.0.0` is final, and this section will be updated with it. Until then, release candidates take them from the same `--proposer-config-*` flags at the DKG, or from a `proposer-config-seed.json` that `charon create dkg` writes next to the cluster definition and each operator passes with `--proposer-config-seed-file`. Every operator must pass the same settings, or the DKG fails before anything is signed. A cluster created without builders can add them later with an [edit ceremony](#changing-the-proposer-config).
+How a new cluster sets its gas limit and direct builders at creation will be documented here with Charon `v2.0.0`. A cluster can always change them later with an [edit ceremony](#changing-the-proposer-config).
 :::
 
 The edit commands that change the cluster lock, such as adding operators or validators, sign the current proposer config again for the new lock. They write it to `vc-config/proposer-config.json` in their output directory, so use the whole output directory when switching to the new lock.
