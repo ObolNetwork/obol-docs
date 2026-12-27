@@ -12,6 +12,8 @@ For the majority of home users, enabling direct connections requires only two co
 
 :::warning
 Hole punching does not work on Symmetric NAT, which is common on corporate networks and some mobile connections but rare on home routers. If you follow all steps below and direct connections still never establish, your NAT type may be the cause.
+
+To get a quick idea of your NAT type, open a [browser NAT type test](https://whatismyiper.com/nat-type-test) on a device on the same network as your node. It compares the public ports two STUN servers see; different ports suggest Symmetric NAT. It tests the browser's connection, not Charon's.
 :::
 
 :::info
