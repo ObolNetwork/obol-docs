@@ -117,6 +117,11 @@ const sidebars = {
         },
         {
           "type": "doc",
+          "id": "learn/further-reading/post-quantum",
+          "label": "Post-Quantum Ethereum"
+        },
+        {
+          "type": "doc",
           "id": "learn/further-reading/resources",
           "label": "Useful Links"
         }
