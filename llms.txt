@@ -29,6 +29,7 @@ https://obol.org/llms.txt.
 - [Ethereum and Its Relationship With DVT](https://docs.obol.org/next/learn/further-reading/ethereum_and_dvt.md): Ethereum and its relationship with DVT
 - [Community Testing](https://docs.obol.org/next/learn/further-reading/testnet.md): Community testing efforts
 - [Peer Score](https://docs.obol.org/next/learn/further-reading/peer_score.md): Measuring Individual Performance in Distributed Validators
+- [Post-Quantum Ethereum](https://docs.obol.org/next/learn/further-reading/post-quantum.md): How distributed validators and Charon carry over to post-quantum Ethereum
 - [Useful Links](https://docs.obol.org/next/learn/further-reading/resources.md): A collection of links to products and content relating to Distributed Validators.
 - [Quickstart](https://docs.obol.org/next/run-a-dv/start/quickstart_overview.md)
 - [Create a DV Alone](https://docs.obol.org/next/run-a-dv/start/create-a-dv-alone.md)
