@@ -272,6 +272,7 @@ The following are the steps for creating a cluster.
       - **Split Everything**: Deploys an OVM contract as withdrawal address, with principal and fee recipient addresses both as splitter contracts. In this case both principal and rewards are distributed. It just requires Owner address as input which is again recommended to be a SAFE wallet.
       - **Lido CSM**: Deploys the clusters with Lido's withdrawal vault as withdrawal address and execution vault as fee recipient. Read more about the process to register CSM cluster [here](../integrations/lido-csm.mdx).
       - **Custom**: Enter the `Principal address` which should receive the principal 32 ETH and the accrued consensus layer rewards when the validator is exited. This can optionally be set to the contract address of a multisig / splitter contract. Enter the `Fee Recipient address` to which the execution layer rewards will go. This can be the same as the principal address, or it can be a different address. This can optionally be set to the contract address of a multisig / splitter contract.
+   4. Optionally, choose **Trusted Block Builders**: tick the builders the Launchpad offers, or add another builder's URL, in the form `https://0x<relay public key>@<host>`. From the Gloas fork, the cluster's validators ask these builders for bids when they propose. With none, blocks are built locally or from bids on the Ethereum p2p network. Every operator signs this list when they join, and the operators can [change it after the DKG](../../advanced-and-troubleshooting/advanced/proposer-config.md#changing-the-proposer-config). The section appears where the Launchpad creates cluster definition `v1.12.0` or later.
 7. Click `Create Cluster Configuration`. Review that all the details are correct, and press `Confirm and Sign` You will be prompted to sign two or three transactions with your wallet. These are:
    1. The `config_hash`. This is a hashed representation of the details of this cluster, to ensure everyone is agreeing to an identical setup.
    2. The `operator_config_hash`. This is your acceptance of the terms and conditions to participate as a node operator.
@@ -309,6 +310,8 @@ You will use the CLI to create the cluster definition file, which you will distr
     ```
 
     This command should output a file at `.charon/cluster-definition.json` This file needs to be shared with the other operators in a cluster.
+
+    To have the cluster's validators ask direct builders for bids from the Gloas fork, add their URLs with `--proposer-config-builder-urls`, comma separated, in the form `https://0x<relay public key>@<host>`. After the DKG, [accept their bids](../../advanced-and-troubleshooting/advanced/proposer-config.md#accept-relay-bids-after-the-dkg).
 
     * The `.charon` folder is hidden by default. To view it, run `ls -al .charon` in your terminal. Else, if you are on `macOS`, press `Cmd + Shift + .` to view all hidden files in the Finder application.
 
@@ -354,6 +357,7 @@ Your cluster creator needs to configure the cluster, and send you an invite URL 
    2. **Fee recipient verification:**
       - If the fee recipient is a splitter contract, ensure the **percentage of fee splits are correct**.
       - Just like OVM, fee recipient contracts also have an owner. Ensure that **ownership is revoked** if you want the shares to remain unchanged.
+   3. **Trusted block builders**, if the invite lists any: from the Gloas fork, the cluster's validators ask these builders for bids when they propose. Each is shown with its whole URL, which you sign as part of the cluster configuration.
 
 6.  Review the cluster configuration set by the creator and add your `ENR` that you generated in [step 1](#step-1-get-your-enr).\
 
@@ -539,6 +543,10 @@ Please make sure to create a backup of your `.charon/` folder. **If you lose you
 
 :::info
 The `cluster-lock` and `deposit-data` files are identical for each operator, if lost, they can be copied from one operator to another.
+:::
+
+:::warning[Does the cluster list trusted block builders?]
+A new cluster counts none of a relay's trusted payment until the operators raise the maximum execution payment, so it would never take a relay's block. Right after the DKG, while every operator is still online, all operators run one more ceremony to [accept relay bids](../../advanced-and-troubleshooting/advanced/proposer-config.md#accept-relay-bids-after-the-dkg). The Launchpad shows the command on its DKG step. With DappNode or the Helm chart, run the same `charon alpha proposer edit` against the node's `.charon` directory.
 :::
 
 Now that the DKG has been completed, all operators can start their nodes.
