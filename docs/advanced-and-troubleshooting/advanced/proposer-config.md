@@ -69,7 +69,7 @@ The validator clients read these values from their own settings files, so every 
 | `min_bid` | The minimum bid in gwei. A lower bid loses to the locally built block. |
 | `builder_boost_factor` | The percentage applied to bids when comparing them to the locally built block, `100` by default. |
 | `max_execution_payment` | The maximum execution layer payment in gwei counted when valuing a bid. `0`, the default, counts only trustless bids. |
-| `builders` | The direct builders' URLs, in order of preference. Each entry holds only a `url`: `min_bid`, `builder_boost_factor` and `max_execution_payment` apply to every builder. |
+| `builders` | The direct builders' URLs. Charon sorts them by URL, so their order does not matter. Each entry holds only a `url`: `min_bid`, `builder_boost_factor` and `max_execution_payment` apply to every builder. |
 
 ### Revisions
 
@@ -110,13 +110,39 @@ To correct a mistake in revision 0, such as a typo in a builder URL, there is no
 
 ## New Clusters
 
-A cluster created with Charon `v2.0.0` gets a signed revision 1 at creation: `charon dkg` and `charon create cluster` sign it with the operators' keys. The fee recipients come from the cluster definition.
+A cluster created with Charon `v2.0.0` gets a signed revision 1 at creation: `charon dkg` and `charon create cluster` sign it with the operators' keys. Its settings come from the cluster definition:
 
-:::info
-How a new cluster sets its gas limit and direct builders at creation will be documented here with Charon `v2.0.0`. A cluster can always change them later with an [edit ceremony](#changing-the-proposer-config).
-:::
+| Setting | Taken from |
+| --- | --- |
+| Fee recipients | The definition's fee recipient of each validator. |
+| Gas limit | The definition's target gas limit, `--target-gas-limit` of `charon create dkg` and `charon create cluster`, or `200000000` if it has none. |
+| Direct builders | The definition's builders, new in cluster definition `v1.12.0`: the trusted block builders chosen on the [DV Launchpad](../../learn/intro/launchpad.md), or `--proposer-config-builder-urls` of `charon create dkg` and `charon create cluster`. An older definition has none. |
+| Other builder settings | Their defaults: a minimum bid of `0`, a builder boost factor of `100` and a maximum execution payment of `0`. |
+
+Run `charon alpha proposer` after the DKG to check revision 1. A cluster can change any of these settings later with an [edit ceremony](#changing-the-proposer-config).
 
 The edit commands that change the cluster lock, such as adding operators or validators, sign the current proposer config again for the new lock. They write it to `vc-config/proposer-config.json` in their output directory, so use the whole output directory when switching to the new lock.
+
+### Accept Relay Bids After the DKG {#accept-relay-bids-after-the-dkg}
+
+Relays bid with trusted payments. A bid's `value`, which the beacon chain pays from the builder's balance, is `0`, and the payment is an execution payment the relay promises to make in the block it delivers. A maximum execution payment of `0`, the default, counts none of it, so a new cluster whose definition lists relays never takes their blocks and builds its own instead.
+
+If the cluster definition lists builders, raise the maximum execution payment right after the DKG, while the operators are still online together. Every operator runs this from the node's directory and confirms the change with `y`, as in [Change a Setting](#change-a-setting):
+
+```sh
+docker run -u $(id -u):$(id -g) --rm -it -v "$(pwd)/:/opt/charon" obolnetwork/charon:v2.0.0 alpha proposer edit \
+  --builder-max-execution-payment=18446744073709551615 --publish
+```
+
+The DV Launchpad shows this command on its DKG step for a cluster with builders. Pick the value with the other operators:
+
+| Value | Effect |
+| --- | --- |
+| `18446744073709551615` (2^64-1 gwei) | Counts a trusted payment in full, the trust that MEV-Boost gives relays before Gloas. A relay that doesn't pay what it promised costs the validator that proposal's reward from an honest bid. |
+| A lower value, in gwei | Counts a trusted payment up to that amount. |
+| `0`, the default | Takes only bids whose payment the beacon chain enforces. Skip the ceremony. |
+
+The value can be changed at any time with the same command. Then update the validator client, as described in [Validator Clients](#validator-clients). Lodestar needs `--allowDangerousTrustedPayments` for a value above 0, which `charon alpha validator config lodestar` adds to `vc-flags.txt`.
 
 ## Validator Clients
 
@@ -165,7 +191,7 @@ Every change to the proposer config, such as a new fee recipient, gas limit or b
    | The fee recipient of some validators | `--validator-public-keys` with `--fee-recipient-addresses`, paired in order |
    | The fee recipient of every validator | `--all` with a single address in `--fee-recipient-addresses` |
    | The gas limit | `--gas-limit` |
-   | The direct builders | `--builder-urls`, in order of preference, which replaces the current list. Optionally `--builder-min-bid`, `--builder-boost-factor` and `--builder-max-execution-payment` |
+   | The direct builders | `--builder-urls`, which replaces the current list. Optionally `--builder-min-bid`, `--builder-boost-factor` and `--builder-max-execution-payment` |
    | Remove the direct builders | `--no-builders` |
 
    To make sure every operator runs exactly the same change, one person can write it into a candidate proposer config file and send it to the others, as described in [Share the Change as a Candidate Proposer Config](#share-the-change-as-a-candidate-proposer-config).
