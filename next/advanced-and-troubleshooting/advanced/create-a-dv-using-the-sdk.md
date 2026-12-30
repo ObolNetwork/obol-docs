@@ -262,7 +262,7 @@ PRIVATE_KEY=0x... CONFIG_HASH=0x... ENR=enr:-... npx tsx accept.ts
 Once every operator has accepted, the operators run the DKG together, at the same time, from the directory that holds their `.charon/charon-enr-private-key`. With `--publish`, Charon uploads the resulting cluster lock to the Obol API:
 
 ```sh
-docker run --rm -v "$(pwd):/opt/charon" obolnetwork/charon:v1.11.0 dkg \
+docker run --rm -v "$(pwd):/opt/charon" obolnetwork/charon:v2.0.0 dkg \
   --definition-file="https://api.obol.tech/v1/definition/<CONFIG_HASH>" \
   --publish
 ```
