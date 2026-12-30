@@ -186,7 +186,7 @@ The cluster itself has a memory cap; see [Quickstart](./quickstart.mdx#memory).
 
 ### MEV
 
-The Obol Stack doesn't run MEV-boost. Until the Gloas fork the beacon node builds blocks locally; from Gloas, builder bids arrive in-protocol over the p2p network, so relays and MEV-boost no longer apply. Validators that use this node, such as an [Obol DV pod](run-a-dv.md), keep builder proposals off (`charon.builderApi=false`).
+The Obol Stack doesn't run MEV-boost. Until the Gloas fork the beacon node builds blocks locally. From Gloas, P2P builders bid over the p2p network with no extra setup, and a distributed validator can also ask relays for bids directly, as direct builders in its [proposer config](../advanced-and-troubleshooting/advanced/proposer-config.md). MEV-boost no longer applies. Validators that use this node, such as an [Obol DV pod](run-a-dv.md), keep builder proposals off before the fork (`charon.builderApi=false`).
 
 ### Archive nodes and bounded history (`--since`)
 

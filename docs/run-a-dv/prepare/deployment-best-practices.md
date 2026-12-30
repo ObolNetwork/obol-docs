@@ -78,11 +78,17 @@ Cluster sizes that allow for Byzantine Fault Tolerance are recommended as they a
 
 MEV relays are configured at the Consensus Layer or MEV-boost client level. Refer to our [guide](../../advanced-and-troubleshooting/advanced/enable-mev.mdx) to ensure all necessary configuration has been applied to your clients. As with all validators, low latency during proposal opportunities is extremely important. By default, MEV-Boost waits for all configured relays to return a bid, or will timeout if any have not returned a bid within 950ms. This default timeout is generally too slow for a distributed cluster (think of this time as additive to the time it takes the cluster to come to consensus, both of which need to happen within a 2 second window for optimal proposal broadcasting). It is likely better to only list relays that are located geographically near your node, so that once all relays respond (e.g. in < 50ms) your cluster will move forward with the proposal.
 
-Use Charon's [`test mev` command](./test-a-cluster.mdx#test-mev-relay) to test a number of your preferred relays, and select the two or three relays with the lowest latency to your node(s), you do not need to have the same relays on each node in a cluster.
+Use Charon's [`test mev` command](./test-a-cluster.mdx#test-mev-relay) to test a number of your preferred relays, and select the two or three relays with the lowest latency to your node(s). Before the Gloas fork, you do not need to have the same relays on each node in a cluster.
+
+:::warning[From the Gloas fork]
+From the Gloas fork (mainnet: 2027-01-26 14:40:23 UTC), Charon asks the direct builders in the cluster's [proposer config](../../advanced-and-troubleshooting/advanced/proposer-config.md) for bids, not MEV-Boost. **The builder URLs must be identical on every node**: a builder that isn't configured on a threshold of nodes can't be used. The CDVN and LCDVN repositories (from Charon `v2.0.0`) take the builder URLs from `MEV_RELAYS`, so agree on one `MEV_RELAYS` list with the other operators before upgrading, and raise the maximum execution payment, as described in [Prepare for Gloas on Mainnet](../running/update-a-dv.mdx#prepare-for-gloas-on-mainnet). Latency still matters: choose builders that respond quickly to every node.
+:::
 
 ## Builder Block Selection
 
 By default, most consensus clients apply a comparison factor or value boost when evaluating builder bids against locally-built blocks, which can cause a local block to be selected even when a builder bid is available. For at-scale deployments aiming to maximize MEV capture and consistent proposal behavior, configure your consensus client to never prefer locally-built blocks over builder bids.
+
+These flags apply before the Gloas fork. From the fork, the proposer config's `builder_boost_factor` and `min_bid` decide between builder bids and the locally built block; change them with `charon alpha proposer edit --builder-boost-factor` and `--builder-min-bid` (see [Proposer Config](../../advanced-and-troubleshooting/advanced/proposer-config.md#change-a-setting)).
 
 The relevant flags vary by consensus client. The flags below either force builder-always selection or remove the default local-block bias, depending on what the client supports:
 

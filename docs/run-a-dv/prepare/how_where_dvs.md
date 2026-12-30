@@ -23,21 +23,21 @@ slug: /run-a-dv/prepare/how_where_dvs
 * [Run a DV alone](../start/create-a-dv-alone.mdx)
 * [Run a DV as a group](../start/create-a-dv-with-a-group.mdx)
 
-## CL+VC Combinations:
+## Client Versions {#client-versions}
 
-**Legend**
+Mainnet disables attester slashings ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)) at 2027-01-07 06:27:35 UTC, and forks to Gloas at 2027-01-26 14:40:23 UTC. Update your clients before the first date, and Charon before the second. See [Prepare for Gloas on Mainnet](../running/update-a-dv.mdx#prepare-for-gloas-on-mainnet).
 
-* ✅: All duties succeed in testing
-* 🟡: All duties succeed in testing, except non-penalized aggregation duties
-* 🟠: Duties may fail for this combination
-* 🔴: One or more duties fails consistently
+Charon `v2.0.0` is released with these beacon node and validator client versions, which the CDVN and LCDVN repositories use from Charon `v2.0.0`:
 
-| Validator 👉 Consensus 👇 | Teku v24.10.3 | Lighthouse v5.3.0 | Lodestar v1.23.0 | Nimbus v24.10.0 | Prysm v5.1.2 | Remarks                                                                                                                                                                                                                                                                             |
-| ------------------------- | ------------- | ----------------- | ---------------- | --------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Teku v24.10.3             | ✅             | 🟡                | ✅                | ✅               | 🟠           | Teku `beacon node` needs the `--validators-graffiti-client-append-format=DISABLED` flag in order to produce blocks properly. Teku `validator client` is only failing aggregation duties 50% of the time, which are not directly penalized but impact network density at high scale. |
-| Lighthouse v5.3.0         | ✅             | 🟡                | ✅                | ✅               | ✅            | Lighthouse `validator client` is only failing aggregation duties, which are not directly penalized but impact network density at high scale.                                                                                                                                        |
-| Lodestar v1.23.0          | ✅             | 🟡                | ✅                | ✅               | 🟠           |                                                                                                                                                                                                                                                                                     |
-| Nimbus v24.10.0           | ✅             | 🟡                | ✅                | ✅               | 🟠           |                                                                                                                                                                                                                                                                                     |
-| Prysm v5.1.2              | ✅             | 🟡                | ✅                | ✅               | ✅            | Prysm `validator client` is failing aggregation duties 50% of the time, which are not directly penalized but impact network density at high scale. In some combinations rare failures of attestation and proposal duties were observed (0-2% per epoch).                            |
+| Client | Version |
+| --- | --- |
+| Charon | `v2.0.0` |
+| Teku | `26.12.1` |
+| Lighthouse | `v9.0.0` |
+| Lodestar | `v2.1.1` |
+| Nimbus | `v26.12.1` |
+| Prysm | `v7.5.0` |
 
-Note: for the most recent compatibility information, please see the [release notes](https://github.com/ObolNetwork/charon/releases/) from the most recent release of Charon.
+For each client team's release for the January 7 upgrade, including Grandine, see the Ethereum Foundation's [Consensus Layer upgrade for January 7, 2027](https://blog.ethereum.org/2026/12/29/cl-upgrade-jan727). Charon reports whether your beacon node, validator client and execution client are ready for a scheduled fork in its `app_fork_readiness` metric.
+
+The beacon node and validator client combinations tested with each Charon version are in its [release notes](https://github.com/ObolNetwork/charon/releases/). A Teku beacon node needs the `--validators-graffiti-client-append-format=DISABLED` flag to produce blocks properly.

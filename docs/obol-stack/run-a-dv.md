@@ -18,6 +18,8 @@ The Obol Stack is alpha software. It works on mainnet, but start on Hoodi, and o
 
 :::warning[Gloas]
 Hoodi forks to Gloas at 2026-12-15 19:12:24 UTC, and Sepolia already has. Every node of a Hoodi or Sepolia cluster needs Charon v2.0.0-rc5 or newer. `dv-pod` chart 0.25.0 runs Charon v2.0.0-rc6 on those networks and Charon v1.11.4 on mainnet, and refuses to render with a v1 `image.tag` on Hoodi or Sepolia. Your Ethereum node needs Obol Stack v0.20.0 too (see [Hoodi's Gloas/Amsterdam fork](installing-networks.mdx#client-versions)). For now, chart 0.25.0 doesn't pass Charon v2's proposer config to the validator client, so after the fork your cluster proposes locally built blocks only.
+
+Mainnet forks to Gloas at 2027-01-26 14:40:23 UTC. A mainnet dv-pod needs chart 0.26.0 or newer, which runs Charon `v2.0.0` on mainnet and passes the proposer config to the validator client, before then. Earlier charts run Charon `v1.11.4` on mainnet, which stops working at the fork. See [Prepare for Gloas on Mainnet](../run-a-dv/running/update-a-dv.mdx#prepare-for-gloas-on-mainnet).
 :::
 
 ## Before you start
@@ -26,7 +28,7 @@ Hoodi forks to Gloas at 2026-12-15 19:12:24 UTC, and Sepolia already has. Every 
 * The network you'll validate on, agreed with the other operators. This guide uses `hoodi`.
 * For the Launchpad route: the Ethereum address you'll connect to the [Launchpad](../learn/intro/launchpad.md) with (your operator address).
 * Your cluster-mates, and how you'll create the cluster: a [Launchpad invite](#launchpad-invite), or a [cluster definition](#cluster-definition-from-the-cli) made with `charon create dkg`.
-* The Charon version everyone will run. Charon's DKG only connects peers on the same minor version (for example, all `v2.0.x` on Hoodi). The `dv-pod` chart runs the DKG with the same Charon image it runs afterwards (chart 0.25.0 runs `v2.0.0-rc6` on Hoodi and Sepolia, `v1.11.4` on mainnet), so compare it with the other operators before the DKG.
+* The Charon version everyone will run. Charon's DKG only connects peers on the same minor version (for example, all `v2.0.x` on Hoodi). The `dv-pod` chart runs the DKG with the same Charon image it runs afterwards (chart 0.25.0 runs `v2.0.0-rc6` on Hoodi and Sepolia, `v1.11.4` on mainnet; chart 0.26.0 runs `v2.0.0` everywhere), so compare it with the other operators before the DKG.
 
 ## Step 1: Install and sync an Ethereum node
 

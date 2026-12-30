@@ -67,6 +67,10 @@ For Step 2 of the quickstart:
 </TabItem>
 
 <TabItem value="dappnode" label="DappNode">
+:::warning[Mainnet Gloas fork]
+Every node must run Charon `v2.0.0` before mainnet's Gloas fork at 2027-01-26 14:40:23 UTC, with a validator client configured from the cluster's [proposer config](../../advanced-and-troubleshooting/advanced/proposer-config.md). Check that the Obol DappNode package you install runs Charon `v2.0.0` before using it on mainnet.
+:::
+
 **Prepare an Execution and Consensus client**
 
 Before preparing the DappNode to take part in a Distributed Validator Cluster, you must ensure you have selected an execution client & consensus client on your DappNode under the 'Stakers' tab for the network you intend to validate.
@@ -119,6 +123,10 @@ For Step 2 of the quickstart:
 </TabItem>
 
 <TabItem value="sedge" label="Sedge">
+:::warning[Mainnet Gloas fork]
+Every node must run Charon `v2.0.0` before mainnet's Gloas fork at 2027-01-26 14:40:23 UTC, with a validator client configured from the cluster's [proposer config](../../advanced-and-troubleshooting/advanced/proposer-config.md). Check that your Sedge version sets up Charon `v2.0.0` and the proposer config before using it on mainnet. The MEV-Boost container it sets up doesn't choose blocks after the fork.
+:::
+
 **Installing Sedge**
 
 First you must install Sedge, please refer to the [official Sedge installation guide](https://docs.sedge.nethermind.io/docs/quickstart/install-guide) to do so.
@@ -184,6 +192,10 @@ helm search repo obol/dv-pod --versions | head
 ```
 
 Pass the version you choose with `--version` on every `helm install` and `helm upgrade`, so you never pick up a new chart by accident. The commands below use `0.25.0`, which runs Charon `v2.0.0-rc6` on Hoodi and Sepolia (both need Charon v2 for Gloas) and `v1.11.4` on mainnet.
+
+:::warning[Mainnet]
+Use chart 0.26.0 or newer on mainnet. Chart 0.25.0 runs Charon `v1.11.4` there, which can't follow the Gloas fork at 2027-01-26 14:40:23 UTC, and doesn't pass the proposer config to the validator client. A cluster made with `v1.11.4` also gets no signed proposer config at its DKG.
+:::
 
 **2. Install the chart with your network and operator address:**
 
@@ -501,7 +513,7 @@ kubectl logs my-dv-pod-0 -n dv-pod -c charon-dkg -f          # the ceremony itse
 ```
 
 :::warning
-Charon's DKG only connects to peers on the same minor version, so every operator must run the same Charon minor (for example, all `v1.11.x`). The chart runs the DKG with the same Charon image it uses for `charon run`. Check which Charon version each operator runs before the ceremony, especially in clusters that mix Helm with Docker Compose setups.
+Charon's DKG only connects to peers on the same minor version, so every operator must run the same Charon minor (for example, all `v2.0.x`). If you created the cluster on the Launchpad, every operator runs the Charon version its DKG step shows. The chart runs the DKG with the same Charon image it uses for `charon run`. Check which Charon version each operator runs before the ceremony, especially in clusters that mix Helm with Docker Compose setups.
 :::
 
 :::info

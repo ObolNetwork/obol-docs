@@ -5,6 +5,10 @@ slug: /run-a-dv/integrations/dappnode
 
 # DappNode
 
+:::warning[Mainnet Gloas fork]
+Every node must run Charon `v2.0.0` before mainnet's Gloas fork at 2027-01-26 14:40:23 UTC, with a validator client configured from the cluster's [proposer config](../../advanced-and-troubleshooting/advanced/proposer-config.md). Check that your Obol DappNode package runs Charon `v2.0.0` before the fork. The MEV-Boost settings below apply before the fork only.
+:::
+
 For setup, see quickstart guide:<a id="for-setup-see-quickstart-guide"></a>
 
 For set-up of a DV using DappNode, see the quickstart guide [Create a DV Alone](../start/create-a-dv-alone.mdx), and select the appropriate tab for "DappNode".

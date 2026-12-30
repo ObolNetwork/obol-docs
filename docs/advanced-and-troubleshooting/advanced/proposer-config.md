@@ -86,6 +86,8 @@ Charon reloads the proposer config when the file changes. A file with an invalid
 
 An existing cluster has no proposer config before Charon `v2.0.0`. Charon writes revision 0 on its first start, so prepare the settings that go into it before upgrading:
 
+The whole upgrade, including the client updates due before 2027-01-07, is in [Prepare for Gloas on Mainnet](../../run-a-dv/running/update-a-dv.mdx#prepare-for-gloas-on-mainnet).
+
 1. **Agree on the settings with the other operators.** The fee recipients come from the cluster lock, or from the builder registration overrides file if you [changed a fee recipient](change-fee-recipient.md). The gas limit and the direct builders come from flags on `charon run`:
 
    | Setting | Flag | Default |
@@ -96,13 +98,25 @@ An existing cluster has no proposer config before Charon `v2.0.0`. Charon writes
    | Builder boost factor | `--proposer-config-builder-boost-factor` | `100` |
    | Maximum execution payment | `--proposer-config-builder-max-execution-payment` | `0` gwei |
 
-   Set these flags identically on every node. P2P builders need no configuration. If `--builder-api` is enabled and the proposer config has no direct builders, Charon warns on start.
+   Set these flags identically on every node, so that every node writes the same revision 0. P2P builders need no configuration. If `--builder-api` is enabled and the proposer config has no direct builders, Charon warns on start.
 
-2. **Upgrade every node to Charon `v2.0.0` before the fork.** Each node writes revision 0 to `.charon/vc-config/proposer-config.json` on start.
+   - **Gas limit:** leave it at the default of `200000000`, the gas limit Charon proposes for every cluster.
+   - **Relays as direct builders:** relays bid with trusted payments, which a maximum execution payment of `0` counts as nothing, so the cluster would never take a relay's block. If the direct builders are relays, set `--proposer-config-builder-max-execution-payment` too, to `18446744073709551615` (uncapped) or a cap the operators agree on. See the values in [Accept Relay Bids After the DKG](#accept-relay-bids-after-the-dkg).
+   - **CDVN and LCDVN** (from Charon `v2.0.0`) set the builder URLs from `MEV_RELAYS`, unless `CHARON_PROPOSER_CONFIG_BUILDER_URLS` is set. Check that `MEV_RELAYS` is the same for every operator. If it lists relays, CDVN users add `CHARON_PROPOSER_CONFIG_BUILDER_MAX_EXECUTION_PAYMENT=18446744073709551615` to their `.env`. LCDVN passes only the builder URLs to Charon, so LCDVN clusters raise the cap with step 5 below.
+   - **Commit-Boost** can't serve Charon `v2.0.0`'s builder requests after the fork, as it needs builder authorisation data that Charon does not send. List the relays themselves as direct builders instead.
+
+2. **Upgrade every node to Charon `v2.0.0` before the fork**, on mainnet at 2027-01-26 14:40:23 UTC. Each node writes revision 0 to `.charon/vc-config/proposer-config.json` on start.
 
 3. **Check that all nodes hold the same proposer config.** `charon alpha proposer` should show the same settings on every node. Charon warns and sets `app_peerinfo_proposer_config_mismatch` to 1 for each peer whose proposer config differs from its own.
 
 4. **Configure the validator client with the proposer config**, as described in [Validator Clients](#validator-clients).
+
+5. **If revision 0 lists relays with a maximum execution payment of `0`,** raise it, either by correcting revision 0 as described below while it is unsigned, or with an edit ceremony, which every operator runs with `--publish`:
+
+   ```sh
+   docker run -u $(id -u):$(id -g) --rm -it -v "$(pwd)/:/opt/charon" obolnetwork/charon:v2.0.0 alpha proposer edit \
+     --builder-max-execution-payment=18446744073709551615 --publish
+   ```
 
 The flags only seed revision 0. Once the file exists, changing them changes nothing: Charon warns that the flags differ from the file and keeps using the file. Change the proposer config with an [edit ceremony](#changing-the-proposer-config) instead, which signs revision 1. Until then, Charon warns after the fork that the proposer config is unsigned.
 
@@ -167,7 +181,7 @@ Nimbus and Lighthouse read their settings from the directory holding the validat
 The validator clients read their settings on start. After every change to the proposer config, run `charon alpha validator config <client>` again and restart the validator client: a restart alone keeps the old settings.
 
 :::tip
-The [CDVN](https://github.com/ObolNetwork/charon-distributed-validator-node) and [LCDVN](https://github.com/ObolNetwork/lido-charon-distributed-validator-node) repositories render the validator client's settings from the proposer config when the node starts, so there is no need to run `charon alpha validator config` yourself. To apply a changed proposer config, run `docker compose down` and then `docker compose up -d`.
+From Charon `v2.0.0`, the [CDVN](https://github.com/ObolNetwork/charon-distributed-validator-node) and [LCDVN](https://github.com/ObolNetwork/lido-charon-distributed-validator-node) repositories, and the `dv-pod` Helm chart from 0.26.0, render the validator client's settings from the proposer config when the node starts, so there is no need to run `charon alpha validator config` yourself. To apply a changed proposer config, run `docker compose down` and then `docker compose up -d`, or restart the dv-pod. Check which Charon version your node runs with `docker compose exec charon charon version`.
 :::
 
 ## Changing the Proposer Config

@@ -10,6 +10,47 @@ import TabItem from '@theme/TabItem';
 
 It is highly recommended to upgrade your DV stack from time to time. This ensures that your node is secure, performant, up-to-date and you don't miss important hard forks.
 
+## Prepare for Gloas on Mainnet {#prepare-for-gloas-on-mainnet}
+
+:::danger[Two mainnet deadlines]
+* **2027-01-07 06:27:35 UTC** (epoch 501248): attester slashings are disabled ([EIP-8560](https://eips.ethereum.org/EIPS/eip-8560)). Update your beacon node and validator client before then.
+* **2027-01-26 14:40:23 UTC** (epoch 505600): the Gloas fork. Every node of every cluster must run Charon `v2.0.0` before then. Charon v1 can't follow Gloas.
+:::
+
+Work through these steps with the other operators of your cluster, one node at a time. Charon `v2.0.0` runs together with v1 nodes until the fork, so the nodes don't need to upgrade at the same moment.
+
+1. **Update your beacon node and validator client before 2027-01-07.** Use the releases in [Client Versions](../prepare/how_where_dvs.md#client-versions). The CDVN and LCDVN repositories pin them from Charon `v2.0.0`.
+
+2. **Agree on the proposer config settings before anyone starts Charon `v2.0.0`.** On its first start, each node writes revision 0 of its [proposer config](../../advanced-and-troubleshooting/advanced/proposer-config.md) from the cluster lock and its `--proposer-config-*` flags. Revision 0 must be the same on every node, so set these flags identically everywhere, or not at all:
+   * **Direct builders** (`--proposer-config-builder-urls`): the relays or builders the cluster asks for bids. The order doesn't matter. Without any, the cluster takes bids from P2P builders only, or builds its own blocks.
+   * **Maximum execution payment** (`--proposer-config-builder-max-execution-payment`): relays bid with trusted payments, and the default of `0` counts none of a relay's payment, so the cluster would never take a relay's block. If the direct builders are relays, set it to `18446744073709551615` (uncapped), or to a cap the operators agree on.
+   * **Gas limit**: leave it at Charon's default of `200000000`.
+
+   The CDVN and LCDVN repositories (from Charon `v2.0.0`) fill the builder URLs from `MEV_RELAYS` unless you set `CHARON_PROPOSER_CONFIG_BUILDER_URLS`, so make sure every operator's `MEV_RELAYS` is identical. If it lists relays:
+   * **CDVN:** add `CHARON_PROPOSER_CONFIG_BUILDER_MAX_EXECUTION_PAYMENT=18446744073709551615` to your `.env`.
+   * **LCDVN:** its `docker-compose.yml` passes only the builder URLs to Charon, so raise the cap with an edit ceremony once every node runs Charon `v2.0.0` (see below).
+
+   :::warning[Commit-Boost]
+   Commit-Boost can't serve Charon `v2.0.0`'s builder requests after the fork. If you use it, list the relays themselves as direct builders.
+   :::
+
+3. **Upgrade every node to Charon `v2.0.0` before 2027-01-26 14:40:23 UTC**, following the steps for your setup [below](#update-your-node). Helm users need `dv-pod` chart 0.26.0 or newer on mainnet.
+
+4. **Check that every node holds the same proposer config.** Each operator runs `charon alpha proposer` (with CDVN: `docker compose exec charon charon alpha proposer`) and compares the revision it shows, `0:0x…`, with the others. Charon also sets `app_peerinfo_proposer_config_mismatch` to 1 for each peer whose proposer config differs.
+
+5. **Configure the validator client with the proposer config.** CDVN, LCDVN and `dv-pod` chart 0.26.0 or newer do this when the node starts. With any other setup, run `charon alpha validator config <client>` and restart the validator client, as described in [Validator Clients](../../advanced-and-troubleshooting/advanced/proposer-config.md#validator-clients).
+
+If a node already started Charon `v2.0.0` with different settings, or without the payment cap, you can still fix revision 0 while it is unsigned: on each node, stop Charon, delete `.charon/vc-config/proposer-config.json`, set the agreed flags and start Charon again. Alternatively, all operators change it together with an [edit ceremony](../../advanced-and-troubleshooting/advanced/proposer-config.md#change-a-setting), for example:
+
+```sh
+docker run -u $(id -u):$(id -g) --rm -it -v "$(pwd)/:/opt/charon" obolnetwork/charon:v2.0.0 alpha proposer edit \
+  --builder-max-execution-payment=18446744073709551615 --publish
+```
+
+A fee recipient changed with `charon feerecipient` after a node's first start of Charon `v2.0.0` does not reach the proposer config. See [Change Fee Recipient](../../advanced-and-troubleshooting/advanced/change-fee-recipient.md).
+
+## Update Your Node {#update-your-node}
+
 To do this, follow these steps:
 
 <Tabs>
@@ -58,7 +99,7 @@ To resolve this error, you can either:
     git stash                       # Stash your local changes
     git pull                        # Pull the latest changes
     git stash apply                 # Reapply your changes from the stash
-    docker-compose up -d --build    # Recreate your DV stack
+    docker compose up -d --build    # Recreate your DV stack
     ```
 
     After reapplying your changes, manually resolve any conflicts that may arise between your changes and the pulled changes using a text editor or Git's conflict resolution tools.
@@ -67,7 +108,7 @@ To resolve this error, you can either:
     ```sh
     git reset --hard                # Discard all local changes and override with the pulled changes
     git pull                        # Pull the latest changes
-    docker-compose up -d --build    # Recreate your DV stack
+    docker compose up -d --build    # Recreate your DV stack
     ```
 
     After overriding the changes, you will need to recreate your DV stack using the updated files. By following one of these approaches, you should be able to handle Git conflicts when pulling the latest changes to your repository, either preserving your changes or overriding them as per your requirements.
@@ -118,7 +159,7 @@ To resolve this error, you can either:
     git stash                       # Stash your local changes
     git pull                        # Pull the latest changes
     git stash apply                 # Reapply your changes from the stash
-    docker-compose up -d --build    # Recreate your DV stack
+    docker compose up -d --build    # Recreate your DV stack
     ```
 
     After reapplying your changes, manually resolve any conflicts that may arise between your changes and the pulled changes using a text editor or Git's conflict resolution tools.
@@ -127,7 +168,7 @@ To resolve this error, you can either:
     ```sh
     git reset --hard                # Discard all local changes and override with the pulled changes
     git pull                        # Pull the latest changes
-    docker-compose up -d --build    # Recreate your DV stack
+    docker compose up -d --build    # Recreate your DV stack
     ```
 
     After overriding the changes, you will need to recreate your DV stack using the updated files. By following one of these approaches, you should be able to handle Git conflicts when pulling the latest changes to your repository, either preserving your changes or overriding them as per your requirements.
@@ -150,12 +191,22 @@ Pin the chart version you're moving to:
 helm upgrade my-dv-pod obol/dv-pod --version 0.25.0 -n dv-pod --reset-then-reuse-values
 ```
 
+On mainnet, move to chart 0.26.0 or newer before 2027-01-26: earlier charts run Charon `v1.11.4` there, which can't follow the Gloas fork.
+
 This upgrades your Charon and validator client containers to that chart version while keeping your existing configuration values. `--reset-then-reuse-values` (Helm 3.14 or later) also applies the new chart's defaults; plain `--reuse-values` keeps the old release's defaults too, which can leave out new settings such as 0.23's security context or 0.24's Charon version. Without `--version`, Helm installs whatever chart is newest in the repository.
 
 In the Obol Stack, a dv-pod installed with `obol app` is upgraded with `obol app upgrade <app>/<id> --version <version>`; see [Run Your Part of a DV](../../obol-stack/run-a-dv.md#upgrade-or-remove).
 
 :::info
 Check the [chart changelog](https://github.com/ObolNetwork/helm-charts/releases) before upgrading to review any breaking changes or new configuration options.
+:::
+
+:::warning[Upgrading from a chart older than 0.26.0]
+Chart 0.26.0 makes mainnet DVs Gloas-ready. Read the chart's [upgrade notes](https://github.com/ObolNetwork/helm-charts/tree/main/charts/dv-pod#upgrading-from-chart--026-charon-v200-mainnet-gloas) first. In short:
+
+* It runs Charon `v2.0.0` on every network, mainnet included, and validator clients that schedule mainnet's EIP-8560 change and Gloas fork. Upgrade before 2027-01-07 06:27:35 UTC.
+* Upgrade with `--reset-then-reuse-values`. A v1 `image.tag` now fails the render on every network.
+* The validator client now takes its fee recipients, gas limit and builders from Charon's proposer config. Set `charon.proposerConfig` identically on every node before the first start of Charon `v2.0.0`, as described in [Prepare for Gloas on Mainnet](#prepare-for-gloas-on-mainnet). After a proposer config change, restart the pod.
 :::
 
 :::warning[Upgrading from a chart older than 0.22.0]
@@ -183,9 +234,9 @@ Chart 0.23.0 hides your key shares from the Charon container, which never reads 
 :::warning[Upgrading from a chart older than 0.25.0]
 Chart 0.25.0 makes Hoodi and Sepolia DVs Gloas-ready. Read the chart's [upgrade notes](https://github.com/ObolNetwork/helm-charts/tree/main/charts/dv-pod#upgrading-from-chart--025-hoodi-gloas) first. In short:
 
-* On Hoodi and Sepolia it runs Charon `v2.0.0-rc6` and validator clients that schedule Gloas (Lighthouse `v8.4.0-rc.1` on Hoodi). Every node of a Hoodi cluster needs Charon v2.0.0-rc5 or newer before the fork, at 2026-12-15 19:12:24 UTC. Mainnet stays on Charon `v1.11.4`.
+* On Hoodi and Sepolia it runs Charon `v2.0.0-rc6` and validator clients that schedule Gloas (Lighthouse `v8.4.0-rc.1` on Hoodi). Every node of a Hoodi cluster needs Charon v2.0.0-rc5 or newer before the fork, at 2026-12-15 19:12:24 UTC. Mainnet stays on Charon `v1.11.4`: go on to chart 0.26.0 (above) before mainnet's Gloas fork.
 * Upgrade with `--reset-then-reuse-values`. Plain `--reuse-values` keeps the old `image.tag: v1.11.4`, which now fails the render on Hoodi and Sepolia. Remove `charon.p2pAllowlist` / `p2pDenylist` too: Charon v2 removed them.
-* For now, the chart doesn't pass Charon v2's proposer config to the validator client, so after the fork the cluster proposes locally built blocks only.
+* The chart doesn't pass Charon v2's proposer config to the validator client, so after the fork the cluster proposes locally built blocks only. Chart 0.26.0 does.
 :::
 
 :::warning[Upgrading from a chart older than 0.24.0]

@@ -8,6 +8,8 @@ slug: /advanced-and-troubleshooting/advanced/change-fee-recipient
 
 :::warning
 This page applies before the Gloas fork only. From the Gloas fork, fee recipients and the gas limit come from the [proposer config](proposer-config.md) and are changed with `charon alpha proposer edit`, and `charon feerecipient fetch` refuses to run.
+
+A node takes the fee recipients into its proposer config once, on its first start of Charon `v2.0.0`. A fee recipient changed with `charon feerecipient` after that only applies until the fork. To carry it into the proposer config, use `charon alpha proposer edit`, or, while the proposer config is still unsigned, have every operator [write revision 0 again](proposer-config.md#setting-up-for-the-gloas-fork). Better, make the change before the cluster upgrades to Charon `v2.0.0`.
 :::
 
 The fee recipient address determines where transaction tips and MEV rewards are sent when a validator proposes a block. In a distributed validator cluster, the fee recipient and gas limit are set at cluster creation time and stored in the `cluster-lock.json` file. The `charon feerecipient` commands allow a threshold of operators to collaboratively update the fee recipient address and optionally the gas limit for one or more validators after the cluster has been created.
@@ -123,7 +125,7 @@ You should see the new fee recipient address reflected for the updated validator
 
 A running `charon run` process watches the overrides file for changes using filesystem events and automatically reloads it — **no restart is required**.
 
-Additionally, `charon run` can periodically fetch updated builder registrations from the remote API automatically. To enable this, set the flag `--fetch-feerecipient-updates`:
+Additionally, until the Gloas fork, `charon run` can periodically fetch updated builder registrations from the remote API automatically. To enable this, set the flag `--fetch-feerecipient-updates`:
 
 ```sh
 charon run --fetch-feerecipient-updates ...
